@@ -31,7 +31,7 @@ export default async function Profile({ searchParams }: { searchParams: Promise<
           </div>
         </div>
         <div className="px-5 pb-6 sm:px-8">
-          <div className="-mt-12 flex flex-wrap items-end justify-between gap-4">
+          <div className="relative z-10 -mt-12 flex flex-wrap items-end justify-between gap-4">
             <div className="rounded-full bg-surface p-1.5 shadow-md"><Photo url={c.photoUrl} name={c.name} size={104} /></div>
             <div className="flex gap-2">
               <ShareLink url={shareUrl} />

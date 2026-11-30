@@ -48,7 +48,7 @@ export function PreviewCard({ d, fetching, variant = "full" }: { d: Draft; fetch
       </div>
 
       <div className="px-6 pb-6">
-        <div className="-mt-10 flex items-end justify-between">
+        <div className="relative z-10 -mt-10 flex items-end justify-between">
           <div className="rounded-full bg-surface p-1">
             {p || d.manual ? (
               <motion.div key={p?.handle ?? "manual"} {...(reduce ? {} : { initial: { scale: 0.6, opacity: 0 }, animate: { scale: 1, opacity: 1 }, transition: { duration: 0.6, ease: EASE } })}>
