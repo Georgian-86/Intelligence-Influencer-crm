@@ -71,7 +71,7 @@ export function ApplicationsSkeleton() {
 export function ProfileSkeleton() {
   return (
     <Wrap className="space-y-6">
-      <div className="panel overflow-hidden p-0"><S className="h-36 rounded-none sm:h-44" /><div className="px-5 pb-6 sm:px-8"><S className="-mt-12 h-[116px] w-[116px] rounded-full ring-4 ring-surface" /><S className="mt-4 h-10 w-64" /><S className="mt-3 h-4 w-72" /><div className="mt-4 flex gap-1.5"><S className="h-7 w-20 rounded-full" /><S className="h-7 w-24 rounded-full" /><S className="h-7 w-20 rounded-full" /></div><S className="mt-6 h-[78px] rounded-[18px]" /></div></div>
+      <div className="panel overflow-hidden p-0"><S className="h-36 rounded-none sm:h-44" /><div className="px-5 pb-6 sm:px-8"><S className="relative z-10 -mt-12 h-[116px] w-[116px] rounded-full ring-4 ring-surface" /><S className="mt-4 h-10 w-64" /><S className="mt-3 h-4 w-72" /><div className="mt-4 flex gap-1.5"><S className="h-7 w-20 rounded-full" /><S className="h-7 w-24 rounded-full" /><S className="h-7 w-20 rounded-full" /></div><S className="mt-6 h-[78px] rounded-[18px]" /></div></div>
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
         <div className="space-y-6"><div className="grid gap-4 sm:grid-cols-3">{[0, 1, 2].map((i) => <S key={i} className="h-[150px] rounded-[20px]" />)}</div><S className="h-[420px] rounded-[20px]" /></div>
         <div className="space-y-6"><S className="h-[300px] rounded-[20px]" /><S className="h-[170px] rounded-[20px]" /></div>
