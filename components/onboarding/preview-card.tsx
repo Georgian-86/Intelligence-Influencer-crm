@@ -13,7 +13,7 @@ const EASE = [0.16, 1, 0.3, 1] as const;
 export function PreviewCard({ d, fetching, variant = "full" }: { d: Draft; fetching: boolean; variant?: "full" | "mini" }) {
   const reduce = useReducedMotion();
   const p = d.preview;
-  const name = d.fullName || p?.fullName || (d.handle ? `@${d.handle}` : "");
+  const name = d.fullName || (p ? p.fullName || `@${p.handle}` : d.handle ? `@${d.handle}` : "");
   const has = !!p || d.manual;
   const rise = (delay: number) => (reduce ? {} : { initial: { opacity: 0, y: 10 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.5, ease: EASE, delay } });
   const college = d.inCollege && d.college ? `${d.college.name.replace(/^SVKM's\s+/, "")}${d.gradYear ? ` '${String(d.gradYear).slice(2)}` : ""}` : null;

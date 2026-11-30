@@ -15,7 +15,8 @@ import { StepGoals } from "./step-goals";
 import { Launch } from "./launch";
 import type { Draft, OnboardingContext, Step } from "./types";
 
-const DRAFT_KEY = "vtn:onboarding:v1";
+/* Scoped to the signed-in account so one person's half-finished draft never shows up for another on the same browser. */
+const draftKey = (ctx: OnboardingContext) => `vtn:onboarding:v2:${ctx.email ?? "anon"}`;
 const STEPS = ["Instagram", "College", "Goals"] as const;
 const EASE = [0.16, 1, 0.3, 1] as const;
 
@@ -63,7 +64,7 @@ export function OnboardingFlow({ ctx }: { ctx: OnboardingContext }) {
   useEffect(() => {
     let draft = initialDraft(ctx);
     try {
-      const saved = JSON.parse(localStorage.getItem(DRAFT_KEY) ?? "null") as Draft | null;
+      const saved = JSON.parse(localStorage.getItem(draftKey(ctx)) ?? "null") as Draft | null;
       if (saved) draft = { ...draft, ...saved };
       const ph = localStorage.getItem(PHONE_KEY);
       if (ph && !draft.whatsapp) draft = { ...draft, whatsapp: ph.replace(/\D/g, "").replace(/^91(?=\d{10}$)/, ""), whatsappAlerts: true };
@@ -85,7 +86,7 @@ export function OnboardingFlow({ ctx }: { ctx: OnboardingContext }) {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  useEffect(() => { if (ready) try { localStorage.setItem(DRAFT_KEY, JSON.stringify(d)); } catch {} }, [d, ready]);
+  useEffect(() => { if (ready) try { localStorage.setItem(draftKey(ctx), JSON.stringify(d)); } catch {} }, [d, ready, ctx]);
 
   const goTo = (s: Step, mode: "push" | "replace" = "push") => {
     dir.current = s > step ? 1 : -1;
@@ -108,8 +109,10 @@ export function OnboardingFlow({ ctx }: { ctx: OnboardingContext }) {
       const p = r.preview;
       setBioCollege(r.college);
       setD((cur) => ({
-        ...cur, preview: p, manual: false, handle: p.handle, fullName: cur.fullName || p.fullName || "", city: p.city ?? cur.city, bio: p.bio,
-        niches: p.niches.length ? p.niches : cur.niches, languages: p.languages, gradYear: cur.gradYear ?? p.gradYear,
+        /* Everything shown here must come from this Instagram profile only. Never fall back to the signed-in
+           account's name, the IP-guessed city, or details left over from a previously fetched handle. */
+        ...cur, preview: p, manual: false, handle: p.handle, fullName: p.fullName?.trim() || `@${p.handle}`, city: p.city ?? null, bio: p.bio,
+        niches: p.niches, languages: p.languages, gradYear: cur.gradYear ?? p.gradYear,
       }));
       setEditing(false); setPhase("review");
     });
@@ -120,7 +123,7 @@ export function OnboardingFlow({ ctx }: { ctx: OnboardingContext }) {
     setD((cur) => ({ ...cur, manual: true, preview: null, handle: keep ? cur.handle : "", languages: cur.languages.length ? cur.languages : ["English"] }));
     setErr(null); setEditing(true); setPhase("review");
   };
-  const onRetry = () => { setD((cur) => ({ ...cur, preview: null, confirmed: false, manual: false, handle: "" })); setPhase("input"); setEditing(false); setErr(null); };
+  const onRetry = () => { setD((cur) => ({ ...cur, preview: null, confirmed: false, manual: false, handle: "", fullName: ctx.name ?? "", city: ctx.ipCity, bio: null, niches: [], languages: [] })); setPhase("input"); setEditing(false); setErr(null); };
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -153,7 +156,7 @@ export function OnboardingFlow({ ctx }: { ctx: OnboardingContext }) {
 
   const finish = useCallback(() => {
     if (!launching) return;
-    try { localStorage.removeItem(DRAFT_KEY); localStorage.removeItem(PHONE_KEY); } catch {}
+    try { localStorage.removeItem(draftKey(ctx)); localStorage.removeItem(PHONE_KEY); } catch {}
     router.push(launching);
   }, [launching, router]);
 
