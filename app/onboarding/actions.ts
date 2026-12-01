@@ -4,6 +4,7 @@ import { after } from "next/server";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { isDemo, ME } from "@/lib/demo";
 import { COLLEGES } from "@/lib/colleges";
 import { inferFromBio, parseInstagramHandle, previewInstagram, syncInstagramAccount, type InstagramPreview } from "@/lib/instagram";
@@ -44,7 +45,10 @@ export async function fetchInstagramPreview(input: string): Promise<PreviewResul
   if (isDemo()) return livePreview(handle);
 
   const supabase = await createClient();
-  const { data: claimed } = await supabase.from("social_accounts").select("id, talent_id").eq("platform", "instagram").eq("handle", handle).maybeSingle();
+  // Creators can't read other creators' social_accounts under RLS, so look the handle up with the
+  // service role. Otherwise a second account sails through here and only fails at the very end.
+  const lookup = process.env.SUPABASE_SERVICE_ROLE_KEY ? createAdminClient() : supabase;
+  const { data: claimed } = await lookup.from("social_accounts").select("id, talent_id").eq("platform", "instagram").eq("handle", handle).maybeSingle();
   const { data: mine } = await supabase.rpc("my_talent_id");
   if (claimed && claimed.talent_id !== mine) {
     return { ok: false, code: "taken", error: `@${handle} is already on Vigor. If it's yours, WhatsApp us and we'll move it to this account.` };
@@ -149,8 +153,9 @@ export async function completeOnboarding(p: OnboardingPayload): Promise<FinishRe
   }
 
   if (handle) {
-    const { data: existing } = await supabase.from("social_accounts").select("id, handle").eq("talent_id", talent.id).eq("platform", "instagram").maybeSingle();
-    let syncId: string | null = null;
+    const { data: existing } = await supabase.from("social_accounts").select("id, handle, fetch_status").eq("talent_id", talent.id).eq("platform", "instagram").maybeSingle();
+    // Same handle as before but its last sync failed: try again (the preview has usually cached the profile by now).
+    let syncId: string | null = existing?.handle === handle && existing.fetch_status !== "ok" ? existing.id : null;
     if (existing?.handle !== handle) {
       if (existing) await supabase.from("social_accounts").delete().eq("id", existing.id);
       const { data: acc, error: accErr } = await supabase
