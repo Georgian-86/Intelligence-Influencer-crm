@@ -157,7 +157,7 @@ export async function completeOnboarding(p: OnboardingPayload): Promise<FinishRe
     // Same handle as before but its last sync failed: try again (the preview has usually cached the profile by now).
     let syncId: string | null = existing?.handle === handle && existing.fetch_status !== "ok" ? existing.id : null;
     if (existing?.handle !== handle) {
-      if (existing) await supabase.from("social_accounts").delete().eq("id", existing.id);
+      // Link the new handle first and only then drop the old one, so a taken handle doesn't leave the creator with none.
       const { data: acc, error: accErr } = await supabase
         .from("social_accounts")
         .insert({ talent_id: talent.id, platform: "instagram", handle, url: `https://www.instagram.com/${handle}/` })
@@ -166,6 +166,7 @@ export async function completeOnboarding(p: OnboardingPayload): Promise<FinishRe
       if (accErr) {
         return { ok: false, step: 1, error: accErr.code === "23505" ? `@${handle} is already registered. WhatsApp us if it's your account.` : "We couldn't link your Instagram. Try again." };
       }
+      if (existing) await supabase.from("social_accounts").delete().eq("id", existing.id);
       syncId = acc.id;
     }
     if (syncId) {
@@ -246,7 +247,7 @@ export async function saveTalentProfile(formData: FormData) {
   if (!isInfluencer && existing) {
     await supabase.from("social_accounts").delete().eq("id", existing.id);
   } else if (handle && existing?.handle !== handle) {
-    if (existing) await supabase.from("social_accounts").delete().eq("id", existing.id);
+    // Link the new handle first and only then drop the old one, so a taken handle doesn't leave the creator with none.
     const { data: acc, error: accErr } = await supabase
       .from("social_accounts")
       .insert({ talent_id: talent.id, platform: "instagram", handle, url: `https://www.instagram.com/${handle}/` })
@@ -255,6 +256,7 @@ export async function saveTalentProfile(formData: FormData) {
     if (accErr) {
       return fail(accErr.code === "23505" ? `@${handle} is already registered in the network. Contact us if this is your account.` : "Could not save Instagram account.");
     }
+    if (existing) await supabase.from("social_accounts").delete().eq("id", existing.id);
     syncId = acc.id;
   }
   if (syncId) {

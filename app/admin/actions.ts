@@ -63,9 +63,11 @@ export async function adminRefreshInstagram(formData: FormData) {
   await requirePlatform("talent.view");
   const back = String(formData.get("back"));
   if (isDemo()) redirect(`${back}?${demoNote("Instagram refetch queued. Demo data doesn't change.")}`);
-  await syncInstagramAccount(String(formData.get("account_id")));
+  const res = await syncInstagramAccount(String(formData.get("account_id")));
   revalidatePath(back);
-  redirect(back);
+  const sep = back.includes("?") ? "&" : "?";
+  // Tell the reviewer whether the refetch worked instead of silently reloading the page.
+  redirect(`${back}${sep}${res.ok ? `done=${encodeURIComponent("Instagram stats refreshed.")}` : `error=${encodeURIComponent(`Instagram refetch failed: ${res.error}`)}`}`);
 }
 
 export async function addMember(formData: FormData) {
