@@ -1,6 +1,7 @@
 import { clsx } from "clsx";
 import { CircleCheck, FileText, Wallet } from "lucide-react";
 import { EmptyState } from "@/components/kit";
+import { ValueButton } from "@/components/value-button";
 import { lakh, shortDate } from "@/components/crm/format";
 import { can, type OrgAccess } from "@/lib/session";
 import { isDemo } from "@/lib/demo";
@@ -146,8 +147,8 @@ export async function MoneyTab({ agency, ws }: { agency: OrgAccess; ws: Campaign
             <label className="text-[12.5px] font-medium text-ink-2">Amount before GST (₹)<input name="amount" inputMode="numeric" required className="input mt-1 h-10" /></label>
             <label className="text-[12.5px] font-medium text-ink-2">GST %<input name="gst_pct" defaultValue="18" inputMode="decimal" className="input mt-1 h-10" /></label>
             <label className="text-[12.5px] font-medium text-ink-2">Due<input type="date" name="due_date" className="input mt-1 h-10" /></label>
-            <button name="send" value="0" className="btn-ghost h-10">Save draft</button>
-            <button name="send" value="1" className="btn-primary h-10">Create &amp; mark sent</button>
+            <ValueButton name="send" value="0" className="btn-ghost h-10">Save draft</ValueButton>
+            <ValueButton name="send" value="1" className="btn-primary h-10">Create &amp; mark sent</ValueButton>
           </form>
         )}
         {!finance && <p className="mt-3 text-[12px] text-mute">Only agency owners and admins can raise invoices and pay creators.</p>}

@@ -101,17 +101,29 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
                 <div className="flex min-w-0 flex-wrap gap-1.5">
                   {r.flags.length ? r.flags.map((f) => <FlagChip key={f.key} flag={f} />) : <span className="inline-flex items-center gap-1 text-[12.5px] text-ok"><Check className="h-3.5 w-3.5" /> No flags</span>}
                 </div>
-                <form action={quickReview} className="flex items-center gap-2">
-                  <input type="hidden" name="id" value={r.id} />
-                  <input type="hidden" name="name" value={r.name} />
-                  <input type="hidden" name="back" value={back} />
-                  <label className="sr-only" htmlFor={`rank-${r.id}`}>Rank for {r.name}</label>
-                  <select id={`rank-${r.id}`} name="rank" defaultValue={r.rank} className="h-9 rounded-full border border-line bg-surface px-3 text-[13px] font-medium text-ink-2 outline-none hover:border-line-2 focus:border-cobalt">
-                    {RANKS.map((x) => <option key={x} value={x}>{RANK_LABEL[x]}</option>)}
-                  </select>
-                  <button name="status" value="rejected" className="btn-danger btn-sm w-9 px-0" aria-label={`Reject ${r.name}`} title="Reject"><X className="h-4 w-4" /></button>
-                  <button name="status" value="approved" className="btn-primary btn-sm" aria-label={`Approve ${r.name}`}><Check className="h-4 w-4" strokeWidth={2.6} /> Approve</button>
-                </form>
+                {/* Two forms, each carrying its own status: the clicked button's name/value isn't reliably
+                    included in the submitted form data, which made Approve fail with "Unknown decision". */}
+                <div className="flex items-center gap-2">
+                  <form action={quickReview} className="contents">
+                    <input type="hidden" name="id" value={r.id} />
+                    <input type="hidden" name="name" value={r.name} />
+                    <input type="hidden" name="back" value={back} />
+                    <input type="hidden" name="status" value="rejected" />
+                    <input type="hidden" name="rank" value={r.rank} />
+                    <button type="submit" className="btn-danger btn-sm w-9 px-0" aria-label={`Reject ${r.name}`} title="Reject"><X className="h-4 w-4" /></button>
+                  </form>
+                  <form action={quickReview} className="flex items-center gap-2">
+                    <input type="hidden" name="id" value={r.id} />
+                    <input type="hidden" name="name" value={r.name} />
+                    <input type="hidden" name="back" value={back} />
+                    <input type="hidden" name="status" value="approved" />
+                    <label className="sr-only" htmlFor={`rank-${r.id}`}>Rank for {r.name}</label>
+                    <select id={`rank-${r.id}`} name="rank" defaultValue={r.rank} className="h-9 rounded-full border border-line bg-surface px-3 text-[13px] font-medium text-ink-2 outline-none hover:border-line-2 focus:border-cobalt">
+                      {RANKS.map((x) => <option key={x} value={x}>{RANK_LABEL[x]}</option>)}
+                    </select>
+                    <button type="submit" className="btn-primary btn-sm" aria-label={`Approve ${r.name}`}><Check className="h-4 w-4" strokeWidth={2.6} /> Approve</button>
+                  </form>
+                </div>
               </li>
             ))}
           </ul>
