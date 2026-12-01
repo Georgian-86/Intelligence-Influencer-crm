@@ -7,6 +7,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import * as Icons from "lucide-react";
 import { Logo } from "@/components/brand/logo";
 import { Avatar } from "@/components/kit";
+import { isDemo } from "@/lib/demo/mode";
 
 export type NavItem = { href: string; label: string; icon?: keyof typeof Icons; badge?: string | number; group?: string };
 
@@ -127,7 +128,16 @@ export function AppShell({
             <span className="lg:hidden"><Avatar name={name} size={30} /></span>
           </div>
         </header>
-        <main id="main" className="mx-auto w-full max-w-[1400px] px-4 pb-28 pt-6 sm:px-6 lg:px-8 lg:pb-12">{children}</main>
+        <main id="main" className="mx-auto w-full max-w-[1400px] px-4 pb-28 pt-6 sm:px-6 lg:px-8 lg:pb-12">
+          {/* Preview deployments have no database keys and fall back to sample data. Say so, so nobody
+              mistakes it for the live workspace (signups made here are never saved). */}
+          {isDemo() && (
+            <div role="status" className="mb-5 rounded-[14px] border border-warn/30 bg-warn-bg px-4 py-2.5 text-[13px] font-medium text-warn">
+              Sample data only. This copy isn&apos;t connected to the live database, so nothing here is real and nothing you do is saved.
+            </div>
+          )}
+          {children}
+        </main>
       </div>
 
       {/* Mobile bottom tabs */}
