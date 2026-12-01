@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { ValueButton } from "@/components/value-button";
 import { clsx } from "clsx";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Check, ClipboardPaste, Loader2, Sparkles, Users, WandSparkles } from "lucide-react";
@@ -174,8 +175,8 @@ export function BriefComposer({ talent, campaigns, defaultCampaign, sample, erro
         </section>
 
         <div className="flex flex-wrap items-center gap-3">
-          <button name="publish" value="1" className="btn-primary">Publish to {matches.length} creators</button>
-          <button name="publish" value="0" className="btn-ghost">Save draft</button>
+          <ValueButton name="publish" value="1" className="btn-primary">Publish to {matches.length} creators</ValueButton>
+          <ValueButton name="publish" value="0" className="btn-ghost">Save draft</ValueButton>
           <span className="text-[12.5px] text-mute">Publishing notifies matching creators in-app; WhatsApp broadcast is on the next screen.</span>
         </div>
       </form>
