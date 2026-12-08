@@ -6,7 +6,7 @@ import { PageHeader, RankBadge } from "@/components/crm/ui";
 import { ScoreRing, SourceBadge } from "@/components/crm/profile/score";
 import { requireAgency } from "@/lib/session";
 import { analyse, type Analysis } from "@/lib/insights";
-import { getTalentDetail, insightInput, listTalent, type TalentDetail } from "../../_lib/data";
+import { aged18to24, audienceKind, getTalentDetail, insightInput, listTalent, type TalentDetail } from "../../_lib/data";
 
 const MAX = 4;
 
@@ -30,10 +30,10 @@ const ROWS: Row[] = [
   { group: "Cost", label: "Cost per post", get: fee, show: (c) => <>{c.a.cost.rate ? `₹${c.a.cost.rate.toLocaleString("en-IN")}` : c.a.cost.estimate ? `₹${km(c.a.cost.estimate.low)}–${km(c.a.cost.estimate.high)}` : "—"}<Sub>{c.a.cost.basis === "quoted" ? "Quoted" : "Estimated"}</Sub></>, best: "low" },
   { group: "Cost", label: "Per 1K views", get: (c) => c.a.cost.cpv, show: (c) => (c.a.cost.cpv != null ? `₹${Math.round(c.a.cost.cpv)}` : "—"), best: "low" },
   { group: "Cost", label: "Per engagement", get: (c) => c.a.cost.cpe, show: (c) => (c.a.cost.cpe != null ? `₹${c.a.cost.cpe.toFixed(2)}` : "—"), best: "low" },
-  { group: "Audience", label: "Audience data", get: () => null, show: (c) => (c.t.audience ? <SourceBadge kind={c.t.audience.source} /> : <span className="text-mute">None yet</span>) },
+  { group: "Audience", label: "Audience data", get: () => null, show: (c) => (c.t.audience ? <SourceBadge kind={audienceKind(c.t.audience)} /> : <span className="text-mute">None yet</span>) },
   { group: "Audience", label: "Women", get: (c) => c.t.audience?.female ?? null, show: (c) => (c.t.audience ? `${c.t.audience.female}%` : "—") },
-  { group: "Audience", label: "Aged 18–24", get: (c) => c.t.audience?.age_18_24 ?? null, show: (c) => (c.t.audience ? `${c.t.audience.age_18_24}%` : "—"), best: "high" },
-  { group: "Audience", label: "Top city", get: () => null, show: (c) => (c.t.audience?.top_cities[0] ? `${c.t.audience.top_cities[0].city} · ${c.t.audience.top_cities[0].pct}%` : "—") },
+  { group: "Audience", label: "Aged 18–24", get: (c) => (c.t.audience ? aged18to24(c.t.audience) : null), show: (c) => (c.t.audience && aged18to24(c.t.audience) != null ? `${aged18to24(c.t.audience)}%` : "—"), best: "high" },
+  { group: "Audience", label: "Top city", get: () => null, show: (c) => (c.t.audience?.cities[0] ? `${c.t.audience.cities[0].name} · ${c.t.audience.cities[0].pct}%` : "—") },
   { group: "Content", label: "Main categories", get: () => null, show: (c) => <span className="text-[12.5px] font-normal">{c.a.categories.list.slice(0, 3).map((x) => `${x.label} ${x.pct.toFixed(0)}%`).join(" · ") || "—"}</span> },
   { group: "Content", label: "Best format", get: () => null, show: (c) => (c.a.formats.best ? `${c.a.formats.best.label} · ${pct(c.a.formats.best.er)}` : c.a.formats.list[0]?.label ?? "—") },
   { group: "Content", label: "Posting rhythm", get: (c) => c.a.cadence?.perWeek ?? null, show: (c) => (c.a.cadence ? `${c.a.cadence.perWeek.toFixed(1)} a week` : "—") },

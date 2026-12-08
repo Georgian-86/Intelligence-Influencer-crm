@@ -1,3 +1,4 @@
+import type { AudienceView } from "@/lib/audience/model";
 /** View models shared by the creator app's server loaders and client components. Mode-agnostic (demo or live). */
 export type Stage = "interested" | "shortlisted" | "contacted" | "negotiating" | "confirmed" | "delivered" | "rejected" | "dropped";
 export type PaymentStatus = "not_started" | "awaiting_delivery" | "invoice_due" | "processing" | "paid";
@@ -38,7 +39,11 @@ export type CreatorVM = {
   fetchStatus: "ok" | "pending" | "error" | "none";
   fetchError: string | null;
   verifiedInsights: boolean;
-  audience: { age_18_24: number; female: number; top_cities: { city: string; pct: number }[] } | null;
+  audience: AudienceView | null;
+  /** Instagram Login: null when not connected. */
+  igConnection: { username: string; status: "active" | "needs_reconnect"; syncedAt: string | null; error: string | null } | null;
+  /** Whether the Connect Instagram button can start a real login (or the demo one). */
+  igLoginAvailable: boolean;
   ratePerPost: number | null;
   rateFullDay: number | null;
   rateNotes: string | null;

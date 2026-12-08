@@ -10,6 +10,8 @@ import { imgSrc } from "@/components/ui";
 import { matchScore } from "@/components/crm/match-score";
 import type { TalentRow } from "@/components/crm/types";
 import type { BrandAccess } from "@/lib/brand-access";
+import { audienceForIds } from "@/lib/audience/load";
+import { audienceHeadline as headline } from "@/lib/audience/model";
 import {
   ACCOUNT_MANAGER, MILESTONES, PAST_CAMPAIGNS, PORTAL_CAMPAIGNS, REPORTS, REVIEWS, SHORTLISTS, SHORTLIST_TARGET, getPortalCampaign,
   type BrandCreator, type Milestone, type Phase, type PortalCampaign, type ReviewItem,
@@ -123,6 +125,7 @@ export async function getShortlist(brand: BrandAccess, campaignId: string): Prom
   const supabase = await createClient();
   const [{ data }, campaign] = await Promise.all([supabase.rpc("brand_shortlist", { p_campaign: campaignId }), getBrandCampaign(brand, campaignId)]);
   const rows = (data ?? []) as RawShort[];
+  const audiences = await audienceForIds(rows.map((r) => r.talent_id));
   const creators: BrandCreator[] = rows.map((r) => {
     const hue = hashHue(r.talent_id);
     const row: TalentRow = {
@@ -133,7 +136,7 @@ export async function getShortlist(brand: BrandAccess, campaignId: string): Prom
     const match = matchScore({ id: "", title: r.brief_title, brand: "", talent_kind: r.brief_kind, categories: r.brief_categories ?? [], cities: r.brief_cities ?? [], colleges_only: false, min_followers: r.min_followers, max_followers: r.max_followers, min_engagement: r.min_engagement != null ? Number(r.min_engagement) : null, ranks: [] }, row);
     return {
       id: r.intent_id, name: r.name, handle: r.handle ?? "", city: r.city ?? "", college: r.college, grad_year: r.grad_year,
-      followers: r.followers ?? 0, er: r.er != null ? Number(r.er) : 0, audience_18_24: null, female: null, avg_views: r.avg_views != null ? Number(r.avg_views) : null,
+      followers: r.followers ?? 0, er: r.er != null ? Number(r.er) : 0, ...(audiences[r.talent_id] ? headline(audiences[r.talent_id]) : { audience_18_24: null, female: null }), audience: audiences[r.talent_id] ?? null, avg_views: r.avg_views != null ? Number(r.avg_views) : null,
       categories: r.categories ?? [], rank: r.rank, hue, verified_insights: !!r.verified, reliability: r.reliability,
       posts: (r.posts ?? []).map((p, k) => ({ id: p.id, type: p.type === "Video" ? "reel" : "post", views: p.views, hue: (hue + k * 23) % 360, thumb: p.thumb ? imgSrc(p.thumb) : null, url: p.url })),
       fee: r.fee, match, why: whyFor(r), decision: r.decision ? DEC[r.decision] : undefined, note: r.decision_note, deliverable: r.brief_deliverables,

@@ -6,6 +6,8 @@ import { redirect } from "next/navigation";
 import { isDemo } from "@/lib/demo";
 import { createClient } from "@/lib/supabase/server";
 import { syncInstagramAccount } from "@/lib/instagram";
+import { getMyTalent } from "@/lib/session";
+import { DEMO_IG_COOKIE, disconnect, syncInsights } from "@/lib/instagram-login";
 import { DEMO_INTEREST_COOKIE, DEMO_PROFILE_COOKIE, DEMO_SYNC_COOKIE } from "./_lib/data";
 
 type Result = { ok: true; message?: string } | { ok: false; error: string };
@@ -80,6 +82,28 @@ export async function refreshMyInstagram(accountId: string): Promise<Result & { 
   revalidatePath("/dashboard", "layout");
   if (res.ok && "cached" in res) return { ok: false, error: "Your stats are already saved. Live refresh from Instagram is paused for now." };
   return res.ok ? { ok: true, syncedAt: new Date().toISOString(), message: "Synced from Instagram" } : { ok: false, error: res.error };
+}
+
+/** Disconnect Instagram Login and delete the verified insights it gave us. */
+export async function disconnectInstagram() {
+  if (isDemo()) {
+    (await cookies()).delete(DEMO_IG_COOKIE);
+  } else {
+    const talent = await getMyTalent();
+    if (talent) await disconnect(talent.id);
+  }
+  revalidatePath("/dashboard", "layout");
+  redirect("/dashboard/profile?ig=disconnected#audience");
+}
+
+/** Re-read follower demographics now (the daily job does this too). */
+export async function resyncInstagramInsights() {
+  if (!isDemo()) {
+    const talent = await getMyTalent();
+    if (talent) await syncInsights(talent.id);
+  }
+  revalidatePath("/dashboard", "layout");
+  redirect("/dashboard/profile?ig=synced#audience");
 }
 
 /** Edit-in-place saves from the profile page. Only whitelisted fields are written. */

@@ -12,7 +12,7 @@ import { highlights } from "@/components/crm/profile/sections";
 import { PrintBar } from "@/components/crm/profile/print-bar";
 import { requireAgency } from "@/lib/session";
 import { analyse } from "@/lib/insights";
-import { crmNow, getTalentDetail, insightInput } from "@/app/crm/_lib/data";
+import { aged18to24, audienceKind, crmNow, getTalentDetail, insightInput } from "@/app/crm/_lib/data";
 
 export const metadata: Metadata = { title: "Creator media kit", robots: { index: false, follow: false } };
 
@@ -122,9 +122,9 @@ export default async function MediaKit({ params, searchParams }: { params: Promi
           <Section title="Audience">
             {t.audience ? (
               <div className="space-y-3">
-                <div className="flex items-center gap-2"><SourceBadge kind={t.audience.source} />{t.audience.source === "estimated" && t.audience.sample ? <span className="text-[11.5px] text-mute">{t.audience.sample} sampled followers</span> : null}</div>
-                <div className="flex gap-6 text-[13px]"><span>Women <strong className="tabular-nums">{t.audience.female}%</strong></span><span>Aged 18–24 <strong className="tabular-nums">{t.audience.age_18_24}%</strong></span></div>
-                <BarList items={t.audience.top_cities.map((c) => ({ label: c.city, value: c.pct }))} format={(n) => `${n}%`} />
+                <div className="flex items-center gap-2"><SourceBadge kind={audienceKind(t.audience)} /></div>
+                <div className="flex gap-6 text-[13px]"><span>Women <strong className="tabular-nums">{t.audience.female}%</strong></span><span>Aged 18–24 <strong className="tabular-nums">{aged18to24(t.audience) ?? "—"}%</strong></span></div>
+                <BarList items={t.audience.cities.map((c) => ({ label: c.name, value: c.pct }))} format={(n) => `${n}%`} />
               </div>
             ) : <p className="text-[13px] text-mute">Not available yet.</p>}
           </Section>

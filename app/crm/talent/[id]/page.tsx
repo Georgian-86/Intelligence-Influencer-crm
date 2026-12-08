@@ -14,7 +14,7 @@ import { can, requireAgency } from "@/lib/session";
 import { isDemo } from "@/lib/demo";
 import { analyse } from "@/lib/insights";
 import { inviteTalent, refreshInstagram } from "../../actions";
-import { crmNow, getTalentDetail, insightInput, listOpenBriefs, similarTalent } from "../../_lib/data";
+import { audienceKind, crmNow, getTalentDetail, insightInput, listOpenBriefs, similarTalent } from "../../_lib/data";
 import { getLists } from "../../_lib/lists";
 
 const WA_TEMPLATES = [
@@ -98,7 +98,7 @@ export default async function Creator360({ params, searchParams }: { params: Pro
                 <RankBadge rank={r.rank} />
                 {r.categories.map((c) => <span key={c} className="chip">{c}</span>)}
                 {r.event && <span className="chip">Event talent</span>}
-                {t.audience && <SourceBadge kind={t.audience.source}>{t.audience.source === "verified" ? "Verified audience" : "Estimated audience"}</SourceBadge>}
+                {t.audience && <SourceBadge kind={audienceKind(t.audience)}>{audienceKind(t.audience) === "verified" ? "Verified audience" : "Estimated audience"}</SourceBadge>}
               </div>
             </div>
           </div>

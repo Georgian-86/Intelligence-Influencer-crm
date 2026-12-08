@@ -17,6 +17,9 @@ import { matchScore } from "@/components/crm/match-score";
 import type { BrandDecision, BriefCriteriaVM, CampaignVM, DeliverableRow, EnquiryVM, Health, PipelineCard, PipelineStage, TalentRow } from "@/components/crm/types";
 import { liveDeliverables, liveReport, liveSubmissions } from "./execution";
 import { vigorScore, type InsightInput } from "@/lib/insights";
+import { audienceFor } from "@/lib/audience/load";
+import { demoAudienceView } from "@/lib/demo/audience";
+import type { AudienceView } from "@/lib/audience/model";
 
 export const crmNow = () => (isDemo() ? DEMO_NOW : Date.now());
 
@@ -75,7 +78,7 @@ export const listOpenBriefs = cache(async (orgId: string): Promise<BriefCriteria
 export type TalentDetail = {
   row: TalentRow; bio: string | null; languages: string[]; skills: string[]; gender: string | null; status: string; reliability: number | null;
   rateDay: number | null; following: number | null; posts: number | null; igId: string | null; igUrl: string | null; lastFetched: string | null;
-  audience: { age_18_24: number; female: number; top_cities: { city: string; pct: number }[]; source: "verified" | "estimated"; sample?: number | null } | null;
+  audience: AudienceView | null;
   content: { id: string; type: string; likes: number | null; comments: number | null; views: number | null; hue: number; thumb: string | null; url: string | null; caption: string | null; postedAt: string | null }[];
   /** Weekly follower snapshots with their dates, oldest first. */
   growthDates: string[];
@@ -123,7 +126,7 @@ export async function getTalentDetail(id: string, orgId: string): Promise<Talent
     return {
       row: demoRow(c), bio: c.bio, languages: c.languages, skills: c.skills, gender: c.gender, status: c.status, reliability: c.reliability_score,
       rateDay: c.rate_full_day, following: c.following, posts: c.posts_count, igId: null, igUrl: `https://instagram.com/${c.handle}`, lastFetched: c.last_fetched_at,
-      audience: { ...c.audience, source: c.verified_insights ? "verified" : "estimated", sample: c.verified_insights ? null : 400 + ((c.followers >> 4) % 600) },
+      audience: c.is_influencer ? demoAudienceView(c) : null,
       content: c.posts.map((p) => ({ id: p.id, type: p.type, likes: p.likes, comments: p.comments, views: p.views, hue: p.hue, thumb: null, url: null, caption: p.caption, postedAt: p.posted_at })),
       growthDates: c.growth.map((_, k) => new Date(DEMO_NOW - (c.growth.length - 1 - k) * 7 * 86400000).toISOString()),
       history, notes: notesFor(c),
@@ -147,6 +150,7 @@ export async function getTalentDetail(id: string, orgId: string): Promise<Talent
     : [{ data: [] }, { data: [] }];
   const weekly = weeklySnapshots((snaps ?? []) as { followers: number | null; fetched_at: string }[]);
   const hue = hashHue(t.id);
+  const audience = ig ? await audienceFor(t, ig, (posts ?? []).map((p) => p.caption ?? "")) : null;
   return {
     row: {
       id: t.id, name: t.display_name, handle: ig?.handle ?? null, photo: ig?.profile_pic_url ? imgSrc(ig.profile_pic_url) : t.photo_url, hue, city: t.city, college: null,
@@ -157,7 +161,7 @@ export async function getTalentDetail(id: string, orgId: string): Promise<Talent
     growthDates: weekly.map((w) => w.at),
     bio: t.bio ?? ig?.biography ?? null, languages: t.languages ?? [], skills: t.skills ?? [], gender: t.gender, status: t.status, reliability: t.reliability_score,
     rateDay: t.rate_full_day, following: ig?.following ?? null, posts: ig?.posts_count ?? null, igId: ig?.id ?? null, igUrl: ig?.url ?? (ig ? `https://instagram.com/${ig.handle}` : null), lastFetched: ig?.last_fetched_at ?? null,
-    audience: null,
+    audience,
     content: (posts ?? []).map((p, k) => ({ id: p.id, type: p.post_type ?? "post", likes: p.likes, comments: p.comments, views: p.views, hue: (hue + k * 23) % 360, thumb: p.thumbnail_url ? imgSrc(p.thumbnail_url) : null, url: p.url, caption: p.caption, postedAt: p.posted_at })),
     history: (intents ?? []).map((i) => {
       const b = i.briefs as unknown as { id: string; title: string; campaigns: { name: string } | null } | null;
@@ -448,3 +452,7 @@ export function insightInput(t: TalentDetail): InsightInput {
     posts: t.content.map((p) => ({ id: p.id, type: p.type, likes: p.likes, comments: p.comments, views: p.views, caption: p.caption, postedAt: p.postedAt })),
   };
 }
+
+/** Badge kind for an audience view: measured from the creator's own Instagram insights, or estimated. */
+export const audienceKind = (v: AudienceView): "verified" | "estimated" => (v.source === "instagram_insights" ? "verified" : "estimated");
+export const aged18to24 = (v: AudienceView) => v.age.find((b) => b.bucket === "18-24")?.pct ?? null;

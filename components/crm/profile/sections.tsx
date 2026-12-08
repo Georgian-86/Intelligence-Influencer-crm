@@ -9,7 +9,8 @@ import { Avatar, MediaTile, Panel, km } from "@/components/kit";
 import { AreaChart, BarList, ColumnChart } from "@/components/crm/charts";
 import { StagePill } from "@/components/crm/ui";
 import { shortDate } from "@/components/crm/format";
-import type { TalentDetail } from "@/app/crm/_lib/data";
+import { audienceKind, type TalentDetail } from "@/app/crm/_lib/data";
+import { AudiencePanel } from "@/components/audience/audience-panel";
 import type { TalentRow } from "@/components/crm/types";
 import { formatLabel, quickScore, type Analysis } from "@/lib/insights";
 import { BenchmarkBar, Checks, ScoreBreakdown, ScorePill, SourceBadge, Stat } from "./score";
@@ -35,7 +36,7 @@ export function highlights(t: TalentDetail, a: Analysis) {
   if (a.brands.paidEr != null && a.brands.organicEr != null && a.brands.paidEr < a.brands.organicEr * 0.7) watch.push("Paid posts get noticeably less engagement than organic ones.");
   if (a.brands.paidShare >= 40) watch.push(`${a.brands.paidShare}% of recent posts are paid, so the feed is ad-heavy.`);
   if (t.reliability != null && t.reliability >= 90) good.push(`Reliability ${t.reliability}/100: delivers on time.`);
-  if (t.audience?.source === "verified") good.push("Audience data comes from the creator's own Instagram insights.");
+  if ((t.audience && audienceKind(t.audience) === "verified")) good.push("Audience data comes from the creator's own Instagram insights.");
   return { good: good.slice(0, 4), watch: watch.slice(0, 3) };
 }
 
@@ -244,17 +245,7 @@ export function PostGrid({ t, limit, sort = "recent", cols, detail = false }: { 
 /* ------------------------------------------------------------------ */
 function AudienceSummary({ t }: { t: TalentDetail }) {
   if (!t.audience) return <p className="text-[13px] text-mute">Audience splits appear when the creator connects Instagram insights, or once an estimate is ready.</p>;
-  const au = t.audience;
-  return (
-    <div className="space-y-4">
-      <div className="flex items-center gap-2"><SourceBadge kind={au.source} />{au.source === "estimated" && au.sample ? <span className="text-[12px] text-mute">from {au.sample.toLocaleString("en-IN")} sampled followers</span> : au.source === "verified" ? <span className="text-[12px] text-mute">from the creator&rsquo;s own Instagram insights</span> : null}</div>
-      <div className="grid grid-cols-2 gap-2">
-        <div className="rounded-[12px] bg-canvas px-3 py-2.5"><div className="text-[11.5px] text-mute">Aged 18–24</div><div className="font-display text-[20px] font-semibold tabular-nums">{au.age_18_24}%</div></div>
-        <div className="rounded-[12px] bg-canvas px-3 py-2.5"><div className="text-[11.5px] text-mute">Women</div><div className="font-display text-[20px] font-semibold tabular-nums">{au.female}%</div></div>
-      </div>
-      <BarList items={au.top_cities.slice(0, 3).map((c) => ({ label: c.city, value: c.pct }))} format={(n) => `${n}%`} />
-    </div>
-  );
+  return <AudiencePanel view={t.audience} compact />;
 }
 
 export function AudienceTab({ t }: { t: TalentDetail }) {
@@ -265,44 +256,15 @@ export function AudienceTab({ t }: { t: TalentDetail }) {
         <div className="flex flex-col items-center gap-3 py-8 text-center">
           <span className="grid h-12 w-12 place-items-center rounded-full bg-cobalt-50 text-cobalt"><Users className="h-5 w-5" /></span>
           <div className="font-display text-[17px] font-semibold">No audience data yet</div>
-          <p className="max-w-md text-[13.5px] text-mute">When {t.row.name.split(" ")[0]} connects Instagram, we show their real audience, marked Verified. Until then an estimate appears here, marked Estimated, with the sample it came from.</p>
+          <p className="max-w-md text-[13.5px] text-mute">When {t.row.name.split(" ")[0]} connects Instagram, we show their real audience, marked Verified. Until then an estimate appears here, marked Estimated.</p>
         </div>
       </Panel>
     );
   }
-  const male = Math.max(0, 100 - au.female);
   return (
-    <div className="space-y-6">
-      <div className={clsx("flex flex-wrap items-center gap-3 rounded-[16px] border px-4 py-3", au.source === "verified" ? "border-ok/25 bg-ok-bg/50" : "border-warn/25 bg-warn-bg/50")}>
-        <SourceBadge kind={au.source} />
-        <p className="text-[13px] text-ink-2">
-          {au.source === "verified"
-            ? "Measured: these splits come from the creator's own Instagram insights, which they authorised."
-            : `Estimated from a sample of public followers${au.sample ? ` (${au.sample.toLocaleString("en-IN")} profiles)` : ""}. Treat the splits as a guide, not a measurement.`}
-        </p>
-      </div>
-      <div className="grid gap-6 md:grid-cols-2">
-        <Panel title="Gender">
-          <div className="flex h-3 overflow-hidden rounded-full bg-canvas-2">
-            <span className="h-full bg-cobalt" style={{ width: `${au.female}%` }} />
-            <span className="h-full bg-cobalt-200" style={{ width: `${male}%` }} />
-          </div>
-          <div className="mt-3 flex justify-between text-[13px]">
-            <span className="inline-flex items-center gap-2"><span className="h-2.5 w-2.5 rounded-full bg-cobalt" />Women <strong className="tabular-nums">{au.female}%</strong></span>
-            <span className="inline-flex items-center gap-2"><span className="h-2.5 w-2.5 rounded-full bg-cobalt-200" />Men <strong className="tabular-nums">{male}%</strong></span>
-          </div>
-        </Panel>
-        <Panel title="Age">
-          <div className="flex items-end gap-4">
-            <div className="font-display text-[40px] font-semibold leading-none tabular-nums tracking-[-0.04em]">{au.age_18_24}%</div>
-            <p className="pb-1 text-[13px] text-mute">of the audience is aged 18–24{au.age_18_24 >= 55 ? ", a strong fit for campus and Gen Z briefs" : ""}.</p>
-          </div>
-        </Panel>
-      </div>
-      <Panel title="Top cities" subtitle="Share of audience">
-        <BarList items={au.top_cities.map((c) => ({ label: c.city, value: c.pct }))} format={(n) => `${n}%`} />
-      </Panel>
-    </div>
+    <Panel title="Audience" subtitle={au.source === "instagram_insights" ? "From the creator's own Instagram insights" : "Estimated until the creator connects Instagram"}>
+      <AudiencePanel view={au} />
+    </Panel>
   );
 }
 
