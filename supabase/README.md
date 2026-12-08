@@ -1,13 +1,13 @@
 # Supabase setup
 
 ## Fresh project
-1. In the Supabase dashboard, open **SQL editor** and run each file in `migrations/` in order (`0001` → `0007`).
+1. In the Supabase dashboard, open **SQL editor** and run each file in `migrations/` in order (`0001` → `0008`).
 2. Run `seed.sql` to load mock data for testing. It is safe to run more than once.
 
 ## Project that already has the original tables
 Run any migrations it hasn't had yet, in order. A project that already has `0005` needs only
-`migrations/0006_execution.sql` and `migrations/0007_instagram_cache.sql` (deliverables, content review, brand sharing, payouts, invoices and the
-private `deliverables` storage bucket), then `seed.sql`. `0006` is safe to run more than once.
+`migrations/0006_execution.sql`, `migrations/0007_instagram_cache.sql` and `migrations/0008_audience.sql` (deliverables, content review, brand sharing, payouts, invoices and the
+private `deliverables` storage bucket; `0008` adds audience demographics and benchmarks), then `seed.sql`. `0006` is safe to run more than once.
 
 With the Supabase CLI linked to the project, `supabase db push` applies the migrations and
 `supabase db reset` (local only) applies migrations plus `seed.sql`.
@@ -36,3 +36,11 @@ and live with metrics, two creator payouts (one paid) and two invoices.
 
 To remove the mock data later, delete the `@vigor.test` and `@creators.test` users under
 **Authentication → Users**; their profiles, talent rows and pipeline entries go with them. The seeded campaigns, briefs and enquiries stay and can be deleted from the Table editor.
+
+## Audience estimates
+
+`0008_audience.sql` stores verified Instagram insights and vendor estimates (`audience_demographics`)
+and benchmark scores (`audience_benchmarks`). Creators without insights get an estimate learned from
+those who have them (`lib/audience/model.ts`). Once 10+ creators have verified insights, run
+`npm run audience:benchmark` quarterly: it scores the model (leave-one-out) and any vendor against
+verified numbers and saves the result, which sets the ± margins shown in the app.

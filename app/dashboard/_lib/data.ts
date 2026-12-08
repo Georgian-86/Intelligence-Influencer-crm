@@ -6,6 +6,8 @@ import { DEMO_BRIEFS, ME_APPLICATIONS, ME_CAMPUS, ME_EARNINGS, ME_PROFILE, ME_SE
 import { getMyTalent, getUser } from "@/lib/session";
 import { createClient } from "@/lib/supabase/server";
 import { imgSrc } from "@/components/ui";
+import { audienceFor } from "@/lib/audience/load";
+import { demoAudienceView } from "@/lib/demo/audience";
 import { fmtDate, scoreBrief } from "./score";
 import type { ApplicationVM, BriefVM, CampusVM, CreatorVM, EarningsVM, PaymentStatus, Stage, WorkItemVM } from "./types";
 
@@ -45,7 +47,7 @@ export const getCreator = cache(async (): Promise<CreatorVM | null> => {
       followers: ME.followers, er: ME.engagement_rate, avgViews: ME.avg_views, avgLikes: ME.avg_likes, avgComments: ME.avg_comments, postsCount: ME.posts_count,
       series: ME_SERIES,
       lastSyncedAt: synced ? new Date(Number(synced)).toISOString() : new Date(Date.now() - 2 * 3600_000).toISOString(),
-      igAccountId: "demo-ig", fetchStatus: "ok", fetchError: null, verifiedInsights: ME.verified_insights, audience: ME.audience,
+      igAccountId: "demo-ig", fetchStatus: "ok", fetchError: null, verifiedInsights: ME.verified_insights, audience: demoAudienceView(ME, { gender: ME_PROFILE.gender, languages: ME_PROFILE.languages }),
       ratePerPost: ME_PROFILE.rate_per_post, rateFullDay: ME_PROFILE.rate_full_day, rateNotes: ME_PROFILE.rate_notes,
       posts: ME.posts.map((p) => ({ id: p.id, type: p.type, views: p.views, likes: p.likes, hue: p.hue, thumb: null, url: null, caption: p.caption })),
       phone: ME_PROFILE.phone, whatsapp: ME_PROFILE.whatsapp, portfolio: ME_PROFILE.portfolio,
@@ -74,6 +76,7 @@ export const getCreator = cache(async (): Promise<CreatorVM | null> => {
   const cats: string[] = talent.categories ?? [];
   const postRows = (posts ?? []) as { id: string; post_type: string | null; url: string | null; caption: string | null; thumbnail_url: string | null; likes: number | null; views: number | null }[];
   const snapRows = (snaps ?? []) as { followers: number | null; engagement_rate: number | null }[];
+  const audience = ig ? await audienceFor(talent, ig, postRows.map((p) => p.caption ?? "")) : null;
   return {
     id: talent.id, name: talent.display_name, firstName: String(talent.display_name).split(" ")[0], email: user.email ?? null,
     handle: ig?.handle ?? null, photoUrl: ig?.profile_pic_url ? imgSrc(ig.profile_pic_url) : talent.photo_url ?? null, hue: 228,
@@ -91,7 +94,7 @@ export const getCreator = cache(async (): Promise<CreatorVM | null> => {
     },
     lastSyncedAt: ig?.last_fetched_at ?? null, igAccountId: ig?.id ?? null,
     fetchStatus: ig ? (ig.fetch_status as CreatorVM["fetchStatus"]) : "none", fetchError: ig?.fetch_error ?? null,
-    verifiedInsights: false, audience: null,
+    verifiedInsights: audience?.source === "instagram_insights", audience,
     ratePerPost: talent.rate_per_post, rateFullDay: talent.rate_full_day, rateNotes: talent.rate_notes,
     posts: postRows.map((p, i) => ({ id: p.id, type: p.post_type === "Video" ? "reel" : "post", views: p.views, likes: p.likes, hue: (228 + i * 23) % 360, thumb: p.thumbnail_url ? imgSrc(p.thumbnail_url) : null, url: p.url, caption: p.caption })),
     phone: contact?.phone ?? null, whatsapp: contact?.whatsapp ?? null, portfolio: (media ?? []).map((m) => m.url),

@@ -8,6 +8,8 @@
  */
 import { COLLEGES } from "@/lib/colleges";
 import { BRIEFS, CAMPAIGNS, CREATORS, DELIVERABLES, TEAM, type DemoCampaign, type DemoCreator } from "./fixtures";
+import { demoAudienceView } from "./audience";
+import { audienceHeadline as headline, type AudienceView } from "@/lib/audience/model";
 
 const BASE = Date.UTC(2026, 10, 19);
 const day = (d: number) => new Date(BASE + d * 86400000).toISOString().slice(0, 10);
@@ -79,6 +81,8 @@ export type BrandCreator = {
   id: string; name: string; handle: string; city: string; college: string | null; grad_year: number | null;
   followers: number; er: number; audience_18_24: number | null; female: number | null; avg_views: number | null; categories: string[];
   rank: DemoCreator["rank"]; hue: number; verified_insights: boolean; reliability: number | null;
+  /** Verified or estimated audience, with its margins. */
+  audience?: AudienceView | null;
   posts: { id: string; type: "reel" | "post" | "carousel"; views: number | null; hue: number; thumb?: string | null; url?: string | null }[];
   fee: number | null; match: number; why: string[];
   /** Live mode: a decision the brand already sent, and the brief this creator is for. */
@@ -95,11 +99,11 @@ const WHY = [
 ];
 
 export function toBrandCreator(c: DemoCreator, i: number): BrandCreator {
+  const aud = demoAudienceView(c);
   return {
     id: c.id, name: c.display_name, handle: c.handle, city: c.city,
     college: c.college_name ? (COLLEGES.find((k) => k.id === c.college_id)?.short ?? c.college_name) : null,
-    grad_year: c.grad_year, followers: c.followers, er: c.engagement_rate, audience_18_24: c.audience.age_18_24,
-    female: c.audience.female, avg_views: c.avg_views, categories: c.categories, rank: c.rank, hue: c.hue,
+    grad_year: c.grad_year, followers: c.followers, er: c.engagement_rate, ...headline(aud), audience: aud, avg_views: c.avg_views, categories: c.categories, rank: c.rank, hue: c.hue,
     verified_insights: c.verified_insights, reliability: c.reliability_score,
     posts: c.posts.slice(0, 3).map((p) => ({ id: p.id, type: p.type, views: p.views, hue: p.hue })),
     fee: Math.round(Math.min(c.followers * 0.12 + 2500, 30000) / 500) * 500,
