@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState, useTransition } from "react";
 import { AnimatePresence, motion, useMotionValue, useReducedMotion, useTransform, type PanInfo } from "motion/react";
 import { clsx } from "clsx";
-import { BadgeCheck, Check, ChevronLeft, ChevronRight, GraduationCap, Lock, MapPin, MessageCircleQuestion, Send, Sparkles, Undo2, X } from "lucide-react";
+import { BadgeCheck, Check, ChevronLeft, ChevronRight, GraduationCap, Lock, MapPin, MessageCircleQuestion, Send, Undo2, X } from "lucide-react";
 import { Avatar, MediaTile, km } from "@/components/kit";
 import type { BrandCreator } from "@/lib/demo/portal";
 import { sendShortlistDecisions } from "@/app/brand/actions";
@@ -250,7 +250,7 @@ function SwipeCard({ c, dir, decision, deliverable, onSwipe, asking, setAsking, 
           </dl>
 
           <div className="mt-5">
-            <div className="mb-2 flex items-center gap-1.5 text-[12.5px] font-medium text-ink-2"><Sparkles className="h-3.5 w-3.5 text-cobalt" /> Why Vigor picked them · {c.match}% match</div>
+            <div className="mb-2 flex items-center gap-1.5 text-[12.5px] font-medium text-ink-2"><BadgeCheck className="h-3.5 w-3.5 text-cobalt" /> Why Vigor picked them · {c.match}% match</div>
             <ul className="space-y-1.5 text-[13.5px] text-ink-2">
               {c.why.map((w) => <li key={w} className="flex gap-2"><Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-ok" strokeWidth={2.6} />{w}</li>)}
             </ul>

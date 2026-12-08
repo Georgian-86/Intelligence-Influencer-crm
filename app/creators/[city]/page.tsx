@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { ArrowRight, ArrowUpRight, GraduationCap, Languages } from "lucide-react";
 import { HeaderBar } from "@/components/landing/header-bar";
 import { SiteFooter } from "@/components/marketing/site-footer";
-import { Faq, Serif } from "@/components/landing/sections";
+import { Faq } from "@/components/landing/sections";
 import { JsonLd, breadcrumbs, faqPage } from "@/components/marketing/json-ld";
 import { Breadcrumbs, CreatorTile, H2, StatRow } from "@/components/marketing/seo-blocks";
 import { CITY_INFO, cityStats, collegesIn, collegeSlug, fmtIN, getCity } from "@/components/marketing/seo-data";
@@ -21,7 +21,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!city) return {};
   const s = cityStats(city);
   const title = `Instagram creators & college influencers in ${city.name}`;
-  const description = `Hire from ${fmtIN(s.creators)}+ creators across ${s.campuses} campuses in ${city.name}. Average engagement ${s.er}%. ${city.niches.slice(0, 3).join(", ")} creators, campus ambassadors and event talent — verified by Vigor Launchpad.`;
+  const description = `Hire from ${fmtIN(s.creators)}+ creators across ${s.campuses} campuses in ${city.name}. Average engagement ${s.er}%. ${city.niches.slice(0, 3).join(", ")} creators, campus ambassadors and event talent, verified by Vigor Launchpad.`;
   return {
     title, description,
     alternates: { canonical: `/creators/${city.slug}` },
@@ -42,7 +42,7 @@ export default async function CityPage({ params }: Props) {
     { q: `How many creators are there in ${city.name}?`, a: `Vigor Talent Network has about ${fmtIN(s.creators)} creators and event talent in ${city.name}, across ${s.campuses} campuses. Around ${s.inCollege}% are currently in college.` },
     { q: `What kind of creators work best in ${city.name}?`, a: `${city.name} is strongest in ${city.niches.join(", ")} content, in ${city.languages.join(", ")}. ${city.scene}` },
     { q: `How do I hire creators in ${city.name}?`, a: `Send a brief with your goal, budget and dates. Vigor's team shares a shortlist of ${city.name} creators on a review link within one working day, then runs briefing, content review and tracking.` },
-    { q: `I'm a creator in ${city.name}. How do I join?`, a: `Sign up free with your Instagram handle — we fetch your followers and engagement automatically. Tell us your college to unlock campus briefs in ${city.name}.` },
+    { q: `I'm a creator in ${city.name}. How do I join?`, a: `Sign up free with your Instagram handle and we fetch your followers and engagement automatically. Tell us your college to unlock campus briefs in ${city.name}.` },
   ];
 
   const ld = [
@@ -67,12 +67,11 @@ export default async function CityPage({ params }: Props) {
       <main id="main" className="overflow-x-clip">
         <section className="grain relative isolate pb-16 pt-32 sm:pt-40" aria-labelledby="city-title">
           <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
-            <div className="absolute right-[-15%] top-[-20rem] h-[50rem] w-[50rem] rounded-full bg-[radial-gradient(closest-side,rgb(220_229_255/.95),transparent_70%)]" />
           </div>
           <div className="mx-auto max-w-[1240px] px-5 sm:px-8">
             <Breadcrumbs items={[{ name: "Home", href: "/" }, { name: "Creators", href: "/join" }, { name: city.name }]} />
             <h1 id="city-title" className="mt-6 max-w-5xl font-display text-[clamp(3rem,7vw,6rem)] font-bold leading-[0.94] tracking-[-0.05em] text-ink">
-              Creators in <Serif>{city.name}</Serif>
+              Creators in {city.name}
             </h1>
             <p className="mt-6 max-w-2xl text-[18px] leading-relaxed text-ink-2">{city.intro}</p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
@@ -103,7 +102,7 @@ export default async function CityPage({ params }: Props) {
             ) : (
               <div className="mt-10 rounded-[28px] border border-dashed border-line-2 bg-surface/60 p-10 text-center">
                 <p className="font-display text-[22px] font-semibold tracking-[-0.02em] text-ink">Be one of the first featured creators in {city.name}.</p>
-                <p className="mx-auto mt-2 max-w-md text-[15px] text-ink-2">Profiles go live here once our team verifies them — usually within 48 hours of sign-up.</p>
+                <p className="mx-auto mt-2 max-w-md text-[15px] text-ink-2">Profiles go live here once our team verifies them, usually within 48 hours of sign-up.</p>
                 <Link href="/register?type=influencer" className="btn-primary mt-6">Join with your handle</Link>
               </div>
             )}
@@ -113,14 +112,14 @@ export default async function CityPage({ params }: Props) {
         <section className="border-y border-line bg-surface/60 py-20 sm:py-24" aria-labelledby="scene-title">
           <div className="mx-auto grid max-w-[1240px] gap-12 px-5 sm:px-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-16">
             <div>
-              <H2 id="scene-title">The {city.name} <Serif>scene</Serif></H2>
+              <H2 id="scene-title">The {city.name} scene</H2>
               <p className="mt-6 max-w-xl text-[17px] leading-relaxed text-ink-2">{city.scene}</p>
               <div className="mt-8">
                 <h3 className="text-[14px] font-semibold text-ink">Strongest niches</h3>
                 <ul className="mt-3 flex flex-wrap gap-2">{city.niches.map((n) => <li key={n} className="inline-flex h-9 items-center rounded-full border border-line bg-surface px-4 text-[14px] font-medium text-ink-2">{n}</li>)}</ul>
               </div>
               <p className="mt-6 flex items-center gap-2 text-[14px] text-ink-2"><Languages className="h-4 w-4 text-cobalt" aria-hidden /> Content in {city.languages.join(", ")}</p>
-              <p className="mt-2 text-[14px] text-ink-2">About {s.events}% of {city.name} profiles also take event gigs — promoters, hosts, DJs and crew.</p>
+              <p className="mt-2 text-[14px] text-ink-2">About {s.events}% of {city.name} profiles also take event gigs, promoters, hosts, DJs and crew.</p>
             </div>
             <div>
               <h3 className="font-display text-[22px] font-semibold tracking-[-0.02em] text-ink">Campaigns run here</h3>
@@ -134,7 +133,7 @@ export default async function CityPage({ params }: Props) {
                   ))}
                 </ul>
               ) : (
-                <p className="mt-5 rounded-[20px] border border-line bg-surface p-5 text-[15px] text-ink-2">No public case studies in {city.name} yet. Brands launching here get our pilot onboarding — <Link href="/brands" className="font-semibold text-cobalt hover:underline">send a brief</Link>.</p>
+                <p className="mt-5 rounded-[20px] border border-line bg-surface p-5 text-[15px] text-ink-2">No public case studies in {city.name} yet. Brands launching here get our pilot onboarding, <Link href="/brands" className="font-semibold text-cobalt hover:underline">send a brief</Link>.</p>
               )}
             </div>
           </div>
@@ -161,7 +160,7 @@ export default async function CityPage({ params }: Props) {
         <section className="bg-canvas-2/60 py-20 sm:py-24" aria-labelledby="cityfaq-title">
           <div className="mx-auto grid max-w-[1240px] gap-10 px-5 sm:px-8 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-16">
             <div>
-              <H2 id="cityfaq-title">{city.name}, <Serif>answered</Serif>.</H2>
+              <H2 id="cityfaq-title">Questions about creators in {city.name}</H2>
               <h3 className="mt-10 text-[14px] font-semibold text-ink">Creators in other cities</h3>
               <ul className="mt-3 flex flex-wrap gap-2">
                 {others.map((o) => <li key={o.slug}><Link href={`/creators/${o.slug}`} className="inline-flex h-9 items-center rounded-full border border-line bg-surface px-4 text-[14px] font-medium text-ink-2 hover:border-line-2 hover:text-ink">{o.name}</Link></li>)}

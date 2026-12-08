@@ -40,7 +40,7 @@ export default async function CrmToday() {
         <div>
           <p className="text-[13px] font-medium text-mute">{longDay(now)}</p>
           <h1 className="mt-1 font-display text-[30px] font-semibold leading-[1.1] tracking-[-0.04em] sm:text-[36px]">
-            {greet}, <span className="font-serif text-[1.08em] font-normal italic tracking-[-0.01em]">{first}</span>.
+            {greet}, {first}
           </h1>
           <p className="mt-2 max-w-[60ch] text-[14.5px] text-ink-2">
             {d.queue.length ? <><strong className="font-semibold text-ink">{d.queue.length} things</strong> need you</> : "Your queue is clear"}
@@ -81,7 +81,7 @@ export default async function CrmToday() {
                       <div className="flex items-start gap-3">
                         <BrandTile name={c.brand} hue={c.hue} size={36} />
                         <div className="min-w-0 flex-1">
-                          <div className="truncate text-[14px] font-semibold text-ink group-hover:text-cobalt-700">{c.name}</div>
+                          <div className="line-clamp-2 text-[14px] font-semibold leading-snug text-ink group-hover:text-cobalt-700">{c.name}</div>
                           <div className="text-[12.5px] text-mute">{c.brand}{left != null && <> · {left >= 0 ? `${left}d left` : "ended"}</>}</div>
                         </div>
                         <HealthBadge health={c.health} />
@@ -121,7 +121,7 @@ export default async function CrmToday() {
                 })}
               </ul>
             )}
-            {d.team.some((t) => t.load >= 0.85) && <p className="mt-4 rounded-[12px] bg-flame-50 px-3 py-2 text-[12.5px] text-flame-700">{d.team.filter((t) => t.load >= 0.85).map((t) => t.name.split(" ")[0]).join(" and ")} are over 85% — reassign before taking new briefs.</p>}
+            {d.team.some((t) => t.load >= 0.85) && <p className="mt-4 rounded-[12px] bg-flame-50 px-3 py-2 text-[12.5px] text-flame-700">{d.team.filter((t) => t.load >= 0.85).map((t) => t.name.split(" ")[0]).join(" and ")} are over 85%. Reassign before taking new briefs.</p>}
           </section>
 
           <section className="card p-5" aria-labelledby="act-h">

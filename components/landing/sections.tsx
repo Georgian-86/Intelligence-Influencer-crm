@@ -18,8 +18,8 @@ export function SectionHeading({ id, kicker, title, intro, action, className }: 
   return (
     <div className={clsx("mb-12 flex flex-col gap-6 sm:mb-16 lg:flex-row lg:items-end lg:justify-between", className)}>
       <div className="max-w-3xl">
-        {kicker && <p className="mb-4 flex items-center gap-2 text-[14px] font-medium text-cobalt"><span className="h-1.5 w-1.5 rounded-full bg-cobalt" aria-hidden />{kicker}</p>}
-        <h2 id={id} className="font-display text-[clamp(2.4rem,5.4vw,4.5rem)] font-bold leading-[0.98] tracking-[-0.045em] text-ink">{title}</h2>
+        {kicker && <p className="mb-3 text-[13px] font-semibold uppercase tracking-[0.08em] text-mute">{kicker}</p>}
+        <h2 id={id} className="font-display text-[clamp(2rem,4vw,3.25rem)] font-semibold leading-[1.05] tracking-[-0.035em] text-ink">{title}</h2>
         {intro && <p className="mt-5 max-w-xl text-pretty text-[17px] leading-relaxed text-ink-2">{intro}</p>}
       </div>
       {action}
@@ -27,13 +27,13 @@ export function SectionHeading({ id, kicker, title, intro, action, className }: 
   );
 }
 
-export const Serif = ({ children }: { children: ReactNode }) => <em className="font-serif text-[1.06em] font-normal tracking-[-0.02em] text-cobalt">{children}</em>;
+export const Serif = ({ children }: { children: ReactNode }) => <>{children}</>;
 
 /* ---------- case studies ---------- */
 const CASES = [
   { id: "k1", quote: "The brief, the script and the call time all came on WhatsApp. I just had to show up and create.", who: "Riya S.", role: "Food creator, Mithibai '27", hue: 14 },
   { id: "k5", quote: "Brand comments landed on the exact second of my reel. Two rounds and we were live.", who: "Kabir M.", role: "Lifestyle creator, Mumbai", hue: 210 },
-  { id: "k4", quote: "We staffed 30 hosts and promoters across 14 campuses in under a week — with ratings for every one.", who: "Mira Iyer", role: "Account manager, Vigor Launchpad", hue: 160 },
+  { id: "k4", quote: "We staffed 30 hosts and promoters across 14 campuses in under a week, with ratings for every one.", who: "Mira Iyer", role: "Account manager, Vigor Launchpad", hue: 160 },
 ];
 
 export function CaseStudies() {
@@ -68,7 +68,7 @@ export function CaseStudies() {
 /* ---------- FAQ ---------- */
 export const FAQS: { q: string; a: string }[] = [
   { q: "What is Vigor Talent Network?", a: "A campus-first talent network by Vigor Launchpad, a Mumbai youth and college marketing agency. Creators, college creators and event talent join once; Vigor matches them to live brand campaigns and runs the campaign end to end." },
-  { q: "Do I need a big following to join?", a: "No. Briefs are matched on niche, city, campus and engagement — not follower count alone — so nano and micro creators are welcome." },
+  { q: "Do I need a big following to join?", a: "No. Briefs are matched on niche, city, campus and engagement, not follower count alone, so nano and micro creators are welcome." },
   { q: "How do you get my Instagram stats?", a: "You add your Instagram handle and we fetch public profile metrics such as followers, engagement rate and average views, then refresh them regularly. You can also connect Instagram insights to show verified audience data." },
   { q: "Why do you ask if I'm in college?", a: "Brands often want to reach specific campuses. Telling us your college unlocks campus-ambassador, fest and sampling briefs at your college. It is one question, and you can skip it." },
   { q: "Is it free for creators and event talent?", a: "Yes. Joining is free. You are paid per campaign at the rate agreed before you confirm." },
@@ -98,23 +98,9 @@ export function Faq({ items = FAQS }: { items?: { q: string; a: string }[] }) {
 export function FinalCta() {
   return (
     <section aria-labelledby="cta-title" className="relative overflow-hidden bg-night text-white">
-      <div aria-hidden className="pointer-events-none absolute inset-0">
-        <div className="absolute -right-40 -top-40 h-[42rem] w-[42rem] rounded-full bg-[radial-gradient(closest-side,rgb(43_75_255/.55),transparent_70%)]" />
-        <div className="absolute -bottom-56 left-[-10%] h-[36rem] w-[36rem] rounded-full bg-[radial-gradient(closest-side,rgb(195_181_255/.25),transparent_70%)]" />
-        {/* launch trail */}
-        <svg viewBox="0 0 1200 500" preserveAspectRatio="none" className="absolute inset-0 h-full w-full">
-          <defs>
-            <linearGradient id="trail" x1="0" x2="1" y1="1" y2="0"><stop offset="0" stopColor="#FF6B4A" stopOpacity="0" /><stop offset=".55" stopColor="#FF6B4A" stopOpacity=".8" /><stop offset="1" stopColor="#C3B5FF" /></linearGradient>
-          </defs>
-          <path d="M-20 520 C 380 470, 720 360, 1010 90" fill="none" stroke="url(#trail)" strokeWidth="2.5" strokeLinecap="round" />
-          <path d="M-20 540 C 420 500, 760 400, 1040 130" fill="none" stroke="#8EA2FF" strokeOpacity=".25" strokeWidth="1" strokeDasharray="3 8" />
-        </svg>
-        <div className="absolute right-[14%] top-[14%] h-28 w-28 rounded-full bg-[radial-gradient(circle_at_32%_28%,#a9b8ff,#2b4bff_50%,#15226a)] shadow-[0_30px_60px_-20px_rgb(43_75_255/.8)] sm:h-40 sm:w-40" />
-        <div className="absolute right-[11%] top-[11%] h-36 w-52 rounded-[50%] border border-ice/40 [transform:rotate(-24deg)] sm:h-52 sm:w-72" />
-      </div>
       <div className="relative mx-auto max-w-[1240px] px-5 py-24 sm:px-8 sm:py-32">
-        <h2 id="cta-title" className="max-w-4xl font-display text-[clamp(2.75rem,7vw,6rem)] font-bold leading-[0.95] tracking-[-0.05em]">
-          Your next campaign is <em className="font-serif font-normal text-cobalt-300">already</em> on campus.
+        <h2 id="cta-title" className="max-w-3xl font-display text-[clamp(2.2rem,4.6vw,3.75rem)] font-semibold leading-[1.05] tracking-[-0.04em]">
+          Your next campaign is already on campus
         </h2>
         <p className="mt-6 max-w-xl text-[18px] leading-relaxed text-white/75">Join free with your Instagram handle, or send a brief and get a shortlist in one working day.</p>
         <div className="mt-10 flex flex-col gap-3 sm:flex-row">

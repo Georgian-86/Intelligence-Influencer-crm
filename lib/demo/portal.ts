@@ -128,7 +128,7 @@ export type ReviewItem = {
 const CAPS = [
   "Fest-day fuel ✅ We ordered 40 pizzas for the dance crew and they were gone in 6 minutes 🍕 @dominos_india #DominosCampusFest #ad",
   "POV: you're on the fest committee and the pizzas arrive before the DJ 😮‍💨 Use code CAMPUS30 for 30% off 🔗 #DominosCampusFest #ad",
-  "Ranking every slice we tried at Mood Indigo — the Peppy Paneer is undefeated. @dominos_india #ad",
+  "Ranking every slice we tried at Mood Indigo, the Peppy Paneer is undefeated. @dominos_india #ad",
   "Midnight prep, midnight pizza. Our hostel's group order ritual before finals 📚🍕 #DominosCampusFest #ad",
 ];
 

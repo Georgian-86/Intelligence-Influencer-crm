@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { clsx } from "clsx";
-import { BadgeCheck, GraduationCap, LoaderCircle, Sparkles } from "lucide-react";
+import { BadgeCheck, GraduationCap, LoaderCircle, Download } from "lucide-react";
 import { Avatar, Sparkline, km } from "@/components/kit";
 import { InstagramIcon } from "@/components/brand/icons";
 
@@ -57,7 +57,7 @@ export function HandleDemo({ profiles, className }: { profiles: DemoProfile[]; c
   const typed = p.handle.slice(0, chars);
 
   return (
-    <div ref={ref} className={clsx("panel w-full max-w-[360px] p-4", className)}>
+    <div ref={ref} className={clsx("panel w-full p-4", className)}>
       <p className="sr-only">Example: a creator types their Instagram handle and Vigor fills in followers, engagement rate, average views and college automatically.</p>
       <div aria-hidden>
         <div className="flex h-12 items-center gap-2 rounded-[14px] border border-line bg-canvas px-3">
@@ -68,7 +68,7 @@ export function HandleDemo({ profiles, className }: { profiles: DemoProfile[]; c
             {phase === "typing" && <span className="ml-px inline-block h-4 w-[2px] translate-y-[3px] animate-pulse bg-cobalt" />}
           </span>
           <span className="ml-auto grid h-8 w-8 shrink-0 place-items-center rounded-full bg-cobalt text-white">
-            {phase === "fetching" ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
+            {phase === "fetching" ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
           </span>
         </div>
 

@@ -419,7 +419,7 @@ export async function sendBroadcast(briefId: string, talentIds: string[]): Promi
   if (isDemo()) return { ok: true, queued: talentIds.length };
   const supabase = await createClient();
   await supabase.from("usage_events").insert({ org_id: agency.orgId, kind: "wa.broadcast", ref_id: briefId }).then(() => null, () => null);
-  return { ok: false, queued: 0, error: "WhatsApp sending isn't connected yet — templates are pending Meta approval" };
+  return { ok: false, queued: 0, error: "WhatsApp sending isn't connected yet. Templates are pending Meta approval" };
 }
 
 export async function refreshInstagram(formData: FormData) {

@@ -576,7 +576,7 @@ function QuickView({ r, brief, onClose }: { r: TalentRow; brief: BriefCriteriaVM
       </div>
       <div className="flex gap-2 border-t border-line p-3">
         <Link href={`/crm/talent/${r.id}`} className="btn-primary btn-sm flex-1">Open profile</Link>
-        <a href={`https://wa.me/?text=${encodeURIComponent(`Hi ${r.name.split(" ")[0]}! Vigor here — we have a brief that fits you.`)}`} target="_blank" rel="noreferrer" className="btn-ghost btn-sm" aria-label={`Message ${r.name} on WhatsApp`}>
+        <a href={`https://wa.me/?text=${encodeURIComponent(`Hi ${r.name.split(" ")[0]}! Vigor here. We have a brief that fits you.`)}`} target="_blank" rel="noreferrer" className="btn-ghost btn-sm" aria-label={`Message ${r.name} on WhatsApp`}>
           <WhatsAppIcon className="h-4 w-4 text-[#128C4B]" /> WhatsApp
         </a>
       </div>

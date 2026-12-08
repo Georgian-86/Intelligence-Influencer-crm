@@ -16,7 +16,7 @@ export default async function BriefDetail({ params, searchParams }: { params: Pr
   if (!b) notFound();
   const deliverables = (b.deliverables ?? "").split(/\s\+\s|\n|,\s(?=\d)/).map((s) => s.trim()).filter(Boolean);
   const timeline = [
-    { label: "Apply by", date: b.applyBy, note: "Tap “I'm interested” — no pitch needed" },
+    { label: "Apply by", date: b.applyBy, note: "Tap “I'm interested”. No pitch needed" },
     { label: "Shortlist", date: null, note: "Brand picks from Vigor's shortlist within 48h" },
     ...(b.eventDate ? [{ label: "Shoot / event day", date: b.eventDate, note: b.talentKind === "influencer" ? "Create and submit your draft" : "Show up, check in on WhatsApp" }] : [{ label: "Draft due", date: null, note: "Usually 5 days after confirmation" }]),
     { label: "Payout", date: null, note: "Within 30 days of content going live" },

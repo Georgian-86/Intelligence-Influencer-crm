@@ -10,7 +10,7 @@ import { InstagramIcon } from "@/components/brand/icons";
 import { PLATFORM_STATS } from "@/lib/demo/fixtures";
 import { SITE } from "@/lib/site";
 
-const TITLE = "Join free — creators, college creators, event talent and brands";
+const TITLE = "Join free: creators, college creators, event talent and brands";
 const DESC = "Pick your path into Vigor Talent Network: sign up as a creator with just your Instagram handle, join as event talent, or hire talent as a brand.";
 
 export const metadata: Metadata = {
@@ -28,17 +28,16 @@ export default function JoinPage() {
       <HeaderBar />
       <main id="main" className="grain relative isolate overflow-x-clip">
         <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
-          <div className="absolute left-1/2 top-[-20rem] h-[50rem] w-[70rem] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgb(220_229_255/.95),transparent_70%)]" />
         </div>
 
         <div className="mx-auto max-w-[1240px] px-5 pb-24 pt-32 sm:px-8 sm:pt-40">
           <div className="max-w-3xl">
-            <p className="flex items-center gap-2 text-[14px] font-medium text-cobalt"><span className="h-1.5 w-1.5 rounded-full bg-cobalt" aria-hidden />Join {PLATFORM_STATS.creators.toLocaleString("en-IN")} creators and crews</p>
+            <p className="flex items-center gap-2 text-[14px] font-medium text-cobalt">Join {PLATFORM_STATS.creators.toLocaleString("en-IN")} creators and crews</p>
             <h1 className="mt-4 font-display text-[clamp(3rem,7.4vw,6.5rem)] font-bold leading-[0.92] tracking-[-0.05em] text-ink">
-              Pick your <em className="font-serif font-normal tracking-[-0.02em] text-cobalt">launchpad</em>.
+              Pick your launchpad.
             </h1>
             <p className="mt-6 max-w-xl text-[18px] leading-relaxed text-ink-2">
-              One account, whichever way you come in. You can add another role later — a creator can also take event gigs.
+              One account, whichever way you come in. You can add another role later. A creator can also take event gigs.
             </p>
           </div>
 
@@ -48,7 +47,7 @@ export default function JoinPage() {
               href="/register?type=influencer"
               kicker="Creators & college creators"
               title="I create content"
-              desc="Instagram creators of every size — nano to mega, on campus or off."
+              desc="Instagram creators of every size, nano to mega, on campus or off."
               perks={["Sign up with your @handle; we fetch the stats", "Briefs matched to your niche, city and campus", "Track reviews, go-lives and payouts"]}
               cta="Join as a creator"
               preview={<CreatorPreview />}

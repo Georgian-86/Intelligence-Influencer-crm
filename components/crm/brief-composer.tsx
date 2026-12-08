@@ -4,7 +4,7 @@ import Link from "next/link";
 import { ValueButton } from "@/components/value-button";
 import { clsx } from "clsx";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { Check, ClipboardPaste, Loader2, Sparkles, Users, WandSparkles } from "lucide-react";
+import { Check, ClipboardPaste, Loader2, Users, ScanText, FileText } from "lucide-react";
 import { useMemo, useRef, useState, useTransition } from "react";
 import { Avatar, km } from "@/components/kit";
 import { WhatsAppIcon } from "@/components/brand/icons";
@@ -76,7 +76,7 @@ export function BriefComposer({ talent, campaigns, defaultCampaign, sample, erro
           <textarea id="paste" rows={8} value={text} onChange={(e) => setText(e.target.value)} placeholder="Hi team, we're launching… need 20 college creators in Mumbai, 1 Reel + 2 Stories, budget ₹5–10K each…" className="textarea text-[14px] leading-[1.55]" />
           <div className="mt-3 flex flex-wrap items-center gap-2">
             <button onClick={extract} disabled={!text.trim() || pending || phase === "filling"} className="btn-primary">
-              {phase === "reading" ? <Loader2 className="h-4 w-4 animate-spin" /> : <WandSparkles className="h-4 w-4" />}
+              {phase === "reading" ? <Loader2 className="h-4 w-4 animate-spin" /> : <ScanText className="h-4 w-4" />}
               {phase === "reading" ? "Reading message…" : phase === "filling" ? "Filling brief…" : "Extract brief"}
             </button>
             {!text && <button onClick={() => setText(sample)} className="btn-quiet btn-sm"><ClipboardPaste className="h-3.5 w-3.5" /> Use a sample</button>}
@@ -105,7 +105,7 @@ export function BriefComposer({ talent, campaigns, defaultCampaign, sample, erro
               {avgRate > 0 && <div className="mt-0.5">avg rate <span className="font-semibold tabular-nums text-white">₹{avgRate.toLocaleString("en-IN")}</span></div>}
             </div>
           </div>
-          {matches.length === 0 ? <p className="p-5 text-[13px] text-mute">No creators meet every criterion — widen cities, followers or ER.</p> : (
+          {matches.length === 0 ? <p className="p-5 text-[13px] text-mute">No creators meet every criterion. Widen cities, followers or ER.</p> : (
             <ul className="divide-y divide-line">
               {matches.slice(0, 5).map(({ t, m }) => (
                 <li key={t.id} className="flex items-center gap-3 px-5 py-2.5">
@@ -130,7 +130,7 @@ export function BriefComposer({ talent, campaigns, defaultCampaign, sample, erro
         <input type="hidden" name="talent_kind" value={b.talent_kind} />
 
         <section className="card space-y-4 p-5">
-          <div className="flex items-center gap-2"><Sparkles className="h-4 w-4 text-cobalt" /><h2 className="font-display text-[16px] font-semibold">Brief</h2>{phase === "done" && <span className="text-[12px] text-mute">Check the extracted fields, then publish.</span>}</div>
+          <div className="flex items-center gap-2"><FileText className="h-4 w-4 text-cobalt" /><h2 className="font-display text-[16px] font-semibold">Brief</h2>{phase === "done" && <span className="text-[12px] text-mute">Check the extracted fields, then publish.</span>}</div>
           <div className="grid gap-4 sm:grid-cols-2">
             <div><label className="label" htmlFor="f-campaign">Campaign</label>
               <select id="f-campaign" name="campaign_id" value={campaign} onChange={(e) => setCampaign(e.target.value)} className="input" required>

@@ -8,10 +8,9 @@ import { daysUntil, STAGE_COPY } from "@/app/dashboard/_lib/score";
 export function BrandTile({ name, hue, size = 44, className }: { name: string; hue: number; size?: number; className?: string }) {
   const letter = name.replace(/[^A-Za-z0-9]/g, "").slice(0, 1).toUpperCase() || "•";
   return (
-    <span aria-hidden className={clsx("relative inline-grid shrink-0 place-items-center overflow-hidden rounded-[14px] font-display font-bold text-white", className)}
-      style={{ width: size, height: size, fontSize: size * 0.42, background: `linear-gradient(150deg, hsl(${hue} 80% 62%), hsl(${(hue + 40) % 360} 70% 42%))` }}>
-      <span className="absolute inset-0 bg-[radial-gradient(70%_60%_at_25%_20%,rgb(255_255_255/.4),transparent)]" />
-      <span className="relative">{letter}</span>
+    <span aria-hidden className={clsx("inline-grid shrink-0 place-items-center rounded-[10px] font-semibold", className)}
+      style={{ width: size, height: size, fontSize: size * 0.4, background: `hsl(${hue} 55% 93%)`, color: `hsl(${hue} 45% 32%)`, boxShadow: `inset 0 0 0 1px hsl(${hue} 40% 85%)` }}>
+      {letter}
     </span>
   );
 }

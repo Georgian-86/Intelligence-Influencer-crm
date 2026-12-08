@@ -28,8 +28,8 @@ export function notesFor(c: DemoCreator) {
   const pool = [
     `Delivered 2 days early on the last brief. Prefers WhatsApp voice notes over calls.`,
     `Rate card shared: ₹${(c.rate_per_post ?? 5000).toLocaleString("en-IN")} per Reel, Stories bundled free with a Reel.`,
-    `Strong with ${c.categories[0]?.toLowerCase() ?? "lifestyle"} hooks — first 2 seconds always land. Ask for raw files.`,
-    `Exams until the 2nd — keep asks light that week.`,
+    `Strong with ${c.categories[0]?.toLowerCase() ?? "lifestyle"} hooks, first 2 seconds always land. Ask for raw files.`,
+    `Exams until the 2nd. Keep asks light that week.`,
     `Brand team loved the last draft; minimal edits. Good fit for repeat work.`,
   ];
   const authors = [TEAM[1], TEAM[2], TEAM[4]];
@@ -44,9 +44,9 @@ export function notesFor(c: DemoCreator) {
 /* ---------- campaigns ---------- */
 export const HEALTH_REASON: Record<string, string> = {
   k1: "42 of 50 creators confirmed, deliverables pacing ahead of plan",
-  k2: "12 creator slots still open with 26 days left — shortlist is thin in Bangalore",
+  k2: "12 creator slots still open with 26 days left. Shortlist is thin in Bangalore",
   k3: "Briefs go out Monday; sampling kits confirmed with the brand",
-  k4: "Venue permission at MIT-WPU pending — 8 event deliverables can't go live",
+  k4: "Venue permission at MIT-WPU pending, so 8 event deliverables can't go live",
   k5: "Wrapped. Final report shared with the brand on 12 Oct",
 };
 
@@ -94,10 +94,10 @@ export type Submission = {
 };
 
 const CAPTIONS = [
-  "Fest day just got cheesier 🍕 Dropping pizzas at the quad at 4 — who's in? #DominosCampusFest #ad",
+  "Fest day just got cheesier 🍕 Dropping pizzas at the quad at 4, who's in? #DominosCampusFest #ad",
   "First day back fit, thrifted top + @nuuk.in cargos. Rate it 1–10 👇 #BackToCampus #ad",
   "POV: the pizza truck pulls up mid-lecture. Tag your fest crew 🎉 #DominosCampusFest",
-  "Styled three ways for campus week — which one's you? @nuuk.in #ad",
+  "Styled three ways for campus week, which one's you? @nuuk.in #ad",
 ];
 
 export function submissionsFor(campaignId: string): Submission[] {
@@ -114,9 +114,9 @@ export function submissionsFor(campaignId: string): Submission[] {
     }));
     const comments: ReviewComment[] = [];
     versions.forEach((v) => {
-      comments.push({ id: `${d.id}-c${v.v}a`, who: creator.display_name, role: "Creator", body: v.v === 1 ? "First cut is up! Shot at the canteen around 5pm for the golden light." : `v${v.v} uploaded — fixed the points from last round.`, at: v.at, version: v.v, hue: creator.hue });
+      comments.push({ id: `${d.id}-c${v.v}a`, who: creator.display_name, role: "Creator", body: v.v === 1 ? "First cut is up! Shot at the canteen around 5pm for the golden light." : `v${v.v} uploaded. Fixed the points from last round.`, at: v.at, version: v.v, hue: creator.hue });
       if (v.v < d.version || d.status === "changes_requested" || d.status === "approved" || d.status === "live") {
-        comments.push({ id: `${d.id}-c${v.v}b`, who: "Tanvi Rao", role: "Agency", body: v.v < d.version ? "Hook is great. Please move the #ad disclosure into the first line of the caption and show the logo in the first 3 seconds." : d.status === "changes_requested" ? "Audio is clipping at 0:12 — can you re-export with the music at -6dB?" : "Looks great, approved on our side.", at: new Date(new Date(v.at).getTime() + 3 * 3600000).toISOString(), version: v.v, hue: 330, resolved: v.v < d.version });
+        comments.push({ id: `${d.id}-c${v.v}b`, who: "Tanvi Rao", role: "Agency", body: v.v < d.version ? "Hook is great. Please move the #ad disclosure into the first line of the caption and show the logo in the first 3 seconds." : d.status === "changes_requested" ? "Audio is clipping at 0:12. Can you re-export with the music at -6dB?" : "Looks great, approved on our side.", at: new Date(new Date(v.at).getTime() + 3 * 3600000).toISOString(), version: v.v, hue: 330, resolved: v.v < d.version });
       }
       if (v.v === d.version && (d.status === "approved" || d.status === "live")) {
         comments.push({ id: `${d.id}-c${v.v}c`, who: `${brand} team`, role: "Brand", body: "Love this. Cleared for posting 🙌", at: new Date(new Date(v.at).getTime() + 7 * 3600000).toISOString(), version: v.v, hue: camp?.hue ?? 228 });
@@ -149,7 +149,7 @@ export const EXTRA_ENQUIRIES = [
   { id: "e6", company: "Swiggy Minis", contact: "Pooja K.", channel: "WhatsApp", budget: "₹2–5L", objective: "Hostel-night snack box reels", status: "new" as const, received: new Date(DEMO_NOW - 5 * 3600000).toISOString() },
 ];
 Object.assign(ENQUIRY_DETAILS, {
-  e5: { message: "Planning a fest merch drop — need 25 creators across Pune and Mumbai to wear + review. Timeline: mid-Dec.", email: "ishaan@bewakoof.com", phone: "+91 98330 77810", city: "Pune" },
+  e5: { message: "Planning a fest merch drop, need 25 creators across Pune and Mumbai to wear + review. Timeline: mid-Dec.", email: "ishaan@bewakoof.com", phone: "+91 98330 77810", city: "Pune" },
   e6: { message: "Hey! Can Vigor do 10 hostel creators for a late-night snack box reel series? Small test budget first.", email: "pooja.k@swiggy.in", phone: "+91 88790 32019", city: "Bangalore" },
 });
 export const ALL_ENQUIRIES = [...ENQUIRIES, ...EXTRA_ENQUIRIES];
@@ -170,7 +170,7 @@ export function todayQueue(): QueueItem[] {
   }));
   const overdue = DELIVERABLES.filter((d) => d.status === "overdue").slice(0, 2).map<QueueItem>((d) => ({
     id: `q-${d.id}`, kind: "overdue", title: `${d.kind} overdue · ${c(d.creator_id).display_name}`, meta: `${camp(d.campaign_id).name} · was due ${Number(deliverableDue(d).slice(8))} Nov`,
-    href: `https://wa.me/${c(d.creator_id).phone.replace(/\D/g, "")}?text=${encodeURIComponent(`Hi ${c(d.creator_id).display_name.split(" ")[0]}, quick nudge on your ${d.kind} for ${camp(d.campaign_id).brand_name} — can you share the draft today?`)}`,
+    href: `https://wa.me/${c(d.creator_id).phone.replace(/\D/g, "")}?text=${encodeURIComponent(`Hi ${c(d.creator_id).display_name.split(" ")[0]}, quick nudge on your ${d.kind} for ${camp(d.campaign_id).brand_name}. Can you share the draft today?`)}`,
     action: "Nudge on WhatsApp", secondary: { label: "Open", href: `/crm/campaigns/${d.campaign_id}?tab=deliverables` }, hue: c(d.creator_id).hue, who: c(d.creator_id).display_name, age: "1d", campaign: camp(d.campaign_id).brand_name,
   }));
   const enquiries = ALL_ENQUIRIES.filter((e) => e.status === "new").slice(0, 2).map<QueueItem>((e, i) => ({
@@ -226,7 +226,7 @@ export function pipelineFor(briefIds: string[]): DemoPipelineIntent[] {
 export const WA_COST_PER_CONVERSATION = 0.86; // ₹ per marketing conversation (Meta India rate card)
 
 export const SAMPLE_BRAND_MESSAGE = `Hi Kunal! Domino's here 👋
-For our Campus Fest push we need ~20 student creators in Mumbai and Pune — food + campus content, 10k to 150k followers, engagement 3%+.
+For our Campus Fest push we need ~20 student creators in Mumbai and Pune, food + campus content, 10k to 150k followers, engagement 3%+.
 Each does 1 Reel + 3 Stories with the link sticker. Budget ₹4,000–12,000 per creator.
 Applications by 24 Nov, fest day is 28 Nov. Only college students please!
 — Ritika, Domino's India`;

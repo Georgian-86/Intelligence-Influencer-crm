@@ -41,7 +41,7 @@ export default async function Applications() {
       </div>
 
       {!apps.length ? (
-        <EmptyState title="No applications yet" body="Tap “I'm interested” on a brief and track it here — from shortlist to payout." icon={<ListChecks className="h-5 w-5" />} action={<Link href="/dashboard/briefs" className="btn-primary">Browse briefs</Link>} />
+        <EmptyState title="No applications yet" body="Tap “I'm interested” on a brief and track it here, from shortlist to payout." icon={<ListChecks className="h-5 w-5" />} action={<Link href="/dashboard/briefs" className="btn-primary">Browse briefs</Link>} />
       ) : (
         <div className="space-y-8">
           {[{ title: "In progress", list: live }, { title: "Completed & closed", list: done }].filter((g) => g.list.length).map((g) => (

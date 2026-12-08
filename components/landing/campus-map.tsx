@@ -26,7 +26,6 @@ export function CampusMap({ cities }: { cities: MapCity[] }) {
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:gap-10">
       <div className="relative overflow-hidden rounded-[36px] bg-night p-4 text-white sm:p-6">
-        <div aria-hidden className="absolute inset-0 bg-[radial-gradient(60%_50%_at_30%_30%,rgb(43_75_255/.35),transparent_70%)]" />
         <svg viewBox={`0 0 ${W} ${H}`} className="relative mx-auto block h-auto w-full max-w-[420px]" role="group" aria-label="Launch cities">
           <defs>
             <radialGradient id="cm-glow"><stop offset="0" stopColor="#7CF3D6" stopOpacity=".7" /><stop offset="1" stopColor="#7CF3D6" stopOpacity="0" /></radialGradient>

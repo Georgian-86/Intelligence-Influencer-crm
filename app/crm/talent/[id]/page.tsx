@@ -20,7 +20,7 @@ import { getLists } from "../../_lib/lists";
 const WA_TEMPLATES = [
   { label: "Send brief", text: (n: string) => `Hi ${n}! Vigor here 👋 We have a paid brief that fits your content. Can I share details?` },
   { label: "Ask rate card", text: (n: string) => `Hi ${n}, could you share your current rate card for Reels + Stories?` },
-  { label: "Request draft", text: (n: string) => `Hi ${n}, gentle reminder — please upload your draft to the review link today 🙏` },
+  { label: "Request draft", text: (n: string) => `Hi ${n}, gentle reminder, please upload your draft to the review link today 🙏` },
   { label: "Payment update", text: (n: string) => `Hi ${n}, your payment has been processed and should reflect in 2–3 working days.` },
 ];
 

@@ -75,7 +75,7 @@ export async function refreshMyInstagram(accountId: string): Promise<Result & { 
   const { data: mine } = await supabase.rpc("my_talent_id");
   if (!acc || acc.talent_id !== mine) return { ok: false, error: "Connect your Instagram first." };
   const recent = acc.last_fetched_at && Date.now() - new Date(acc.last_fetched_at).getTime() < 60 * 60 * 1000;
-  if (recent) return { ok: false, error: "Synced less than an hour ago — try again later." };
+  if (recent) return { ok: false, error: "Synced less than an hour ago. Try again later." };
   const res = await syncInstagramAccount(acc.id);
   revalidatePath("/dashboard", "layout");
   if (res.ok && "cached" in res) return { ok: false, error: "Your stats are already saved. Live refresh from Instagram is paused for now." };

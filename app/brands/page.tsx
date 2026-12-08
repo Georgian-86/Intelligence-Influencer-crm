@@ -6,7 +6,7 @@ import { SiteFooter } from "@/components/marketing/site-footer";
 import { EnquiryForm } from "@/components/marketing/enquiry-form";
 import { SuccessCheck } from "@/components/marketing/success-check";
 import { JsonLd, breadcrumbs } from "@/components/marketing/json-ld";
-import { CaseStudies, Serif } from "@/components/landing/sections";
+import { CaseStudies } from "@/components/landing/sections";
 import { CountUp } from "@/components/motion/reveal";
 import { PLATFORM_STATS } from "@/lib/demo/fixtures";
 import { SITE } from "@/lib/site";
@@ -76,13 +76,12 @@ export default async function BrandsPage({ searchParams }: { searchParams: Promi
         {/* hero + form */}
         <section className="grain relative isolate pb-20 pt-32 sm:pt-40" aria-labelledby="brands-title">
           <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
-            <div className="absolute left-[-10%] top-[-20rem] h-[50rem] w-[50rem] rounded-full bg-[radial-gradient(closest-side,rgb(220_229_255/.95),transparent_70%)]" />
           </div>
           <div className="mx-auto grid max-w-[1240px] gap-12 px-5 sm:px-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)] lg:gap-16">
             <div>
-              <p className="flex items-center gap-2 text-[14px] font-medium text-cobalt"><span className="h-1.5 w-1.5 rounded-full bg-cobalt" aria-hidden />For brands & agencies</p>
+              <p className="flex items-center gap-2 text-[14px] font-medium text-cobalt">For brands & agencies</p>
               <h1 id="brands-title" className="mt-4 font-display text-[clamp(3rem,6.6vw,5.75rem)] font-bold leading-[0.94] tracking-[-0.05em] text-ink">
-                Campus reach, <em className="font-serif font-normal tracking-[-0.02em] text-cobalt">without</em> the chaos.
+                Campus reach, without the chaos.
               </h1>
               <p className="mt-6 max-w-xl text-[18px] leading-relaxed text-ink-2">
                 Creators for a launch, promoters for a campus activation, a host and DJ for your fest night. Tell us who you need —
@@ -139,7 +138,7 @@ export default async function BrandsPage({ searchParams }: { searchParams: Promi
         {/* process */}
         <section className="border-y border-line bg-surface/60 py-24 sm:py-28" aria-labelledby="process-title">
           <div className="mx-auto max-w-[1240px] px-5 sm:px-8">
-            <h2 id="process-title" className="max-w-3xl font-display text-[clamp(2.4rem,5vw,4rem)] font-bold leading-[0.98] tracking-[-0.045em] text-ink">From brief to report in <Serif>four</Serif> steps.</h2>
+            <h2 id="process-title" className="max-w-3xl font-display text-[clamp(2rem,4vw,3.25rem)] font-semibold leading-[1.05] tracking-[-0.035em] text-ink">From brief to report in four steps</h2>
             <ol className="mt-14 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
               {PROCESS.map((p, i) => (
                 <li key={p.title} className="relative rounded-[28px] border border-line bg-surface p-6 shadow-sm">
@@ -159,7 +158,7 @@ export default async function BrandsPage({ searchParams }: { searchParams: Promi
         <section className="py-24 sm:py-32" aria-labelledby="models-title">
           <div className="mx-auto max-w-[1240px] px-5 sm:px-8">
             <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-              <h2 id="models-title" className="max-w-3xl font-display text-[clamp(2.4rem,5vw,4rem)] font-bold leading-[0.98] tracking-[-0.045em] text-ink">Ways to <Serif>work</Serif> with us.</h2>
+              <h2 id="models-title" className="max-w-3xl font-display text-[clamp(2rem,4vw,3.25rem)] font-semibold leading-[1.05] tracking-[-0.035em] text-ink">Ways to work with us</h2>
               <p className="max-w-sm text-[15px] leading-relaxed text-ink-2">Budgets are indicative and include talent fees. Every engagement is quoted after the brief call.</p>
             </div>
             <div className="mt-14 grid gap-5 lg:grid-cols-3">
@@ -188,7 +187,7 @@ export default async function BrandsPage({ searchParams }: { searchParams: Promi
         {/* proof */}
         <section className="bg-canvas-2/60 py-24 sm:py-32" aria-labelledby="proof-title">
           <div className="mx-auto max-w-[1240px] px-5 sm:px-8">
-            <h2 id="proof-title" className="mb-14 max-w-3xl font-display text-[clamp(2.4rem,5vw,4rem)] font-bold leading-[0.98] tracking-[-0.045em] text-ink">Recent <Serif>launches</Serif>.</h2>
+            <h2 id="proof-title" className="mb-14 max-w-3xl font-display text-[clamp(2rem,4vw,3.25rem)] font-semibold leading-[1.05] tracking-[-0.035em] text-ink">Recent launches</h2>
             <CaseStudies />
           </div>
         </section>

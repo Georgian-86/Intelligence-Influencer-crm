@@ -133,7 +133,7 @@ export function EnquiryForm({ serverError }: { serverError?: string }) {
         {errors.requirement ? (
           <FieldError id="f-requirement-err">{errors.requirement}</FieldError>
         ) : (
-          <p id="f-requirement-hint" className="mt-1.5 text-xs text-mute">Goal, talent type, how many, cities and dates — whatever you know so far.</p>
+          <p id="f-requirement-hint" className="mt-1.5 text-xs text-mute">Goal, talent type, how many, cities and dates, whatever you know so far.</p>
         )}
       </div>
 

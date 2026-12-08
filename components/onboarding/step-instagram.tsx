@@ -121,8 +121,8 @@ export function StepInstagram({
                 <div className="text-[13px] font-semibold text-mute">We picked up</div>
                 <dl className="mt-3 grid gap-3 text-[14.5px]">
                   <Row k="Name" v={d.fullName || "—"} />
-                  <Row k="City" v={d.city ?? "Not in your bio — add it"} muted={!d.city} />
-                  <Row k="Niche" v={d.niches.length ? d.niches.join(", ") : "Not sure yet — add one"} muted={!d.niches.length} />
+                  <Row k="City" v={d.city ?? "Not in your bio, add it"} muted={!d.city} />
+                  <Row k="Niche" v={d.niches.length ? d.niches.join(", ") : "Not sure yet, add one"} muted={!d.niches.length} />
                   <Row k="Language" v={d.languages.join(", ") || "English"} />
                 </dl>
                 <button type="button" onClick={() => setEditing(true)} className="mt-3 inline-flex min-h-11 items-center gap-1.5 text-[14px] font-semibold text-cobalt hover:underline">

@@ -132,7 +132,7 @@ export function OnboardingFlow({ ctx }: { ctx: OnboardingContext }) {
       if (phase === "input" || phase === "error") return doFetch();
       if (phase !== "review") return;
       if (!d.fullName.trim()) { setEditing(true); return setErr({ msg: "Add your name so brands know who you are.", code: null }); }
-      if (!d.city) { setEditing(true); return setErr({ msg: "Pick your city — we match briefs by city.", code: null }); }
+      if (!d.city) { setEditing(true); return setErr({ msg: "Pick your city. We match briefs by city.", code: null }); }
       set({ confirmed: true });
       return goTo(2);
     }

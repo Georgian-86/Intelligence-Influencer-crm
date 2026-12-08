@@ -55,7 +55,7 @@ export function NeedsQueue({ items }: { items: QueueItem[] }) {
             const external = i.href.startsWith("http");
             return (
               <motion.li key={i.id} layout={!reduce} initial={false} exit={{ opacity: 0, x: 24, transition: { duration: 0.2 } }}
-                className="group flex items-center gap-3 px-5 py-3 transition-colors hover:bg-canvas/60">
+                className="group flex flex-wrap items-center gap-x-3 gap-y-2 px-5 py-3 transition-colors hover:bg-canvas/60 sm:flex-nowrap">
                 <span className={clsx("grid h-9 w-9 shrink-0 place-items-center rounded-[10px]", k.tone)} title={k.label}>
                   <k.Icon className="h-[18px] w-[18px]" strokeWidth={1.9} />
                 </span>
@@ -69,14 +69,14 @@ export function NeedsQueue({ items }: { items: QueueItem[] }) {
                     <span className="truncate">{i.meta}</span>
                   </div>
                 </div>
-                <div className="flex shrink-0 items-center gap-1.5">
-                  {i.secondary && <Link href={i.secondary.href} className="btn-quiet btn-sm hidden md:inline-flex">{i.secondary.label}</Link>}
+                <div className="flex shrink-0 items-center gap-1.5 max-sm:w-full max-sm:justify-end">
+                  {i.secondary && <Link href={i.secondary.href} className="btn-quiet btn-sm hidden w-[4.5rem] justify-center md:inline-flex">{i.secondary.label}</Link>}
                   {external ? (
-                    <a href={i.href} target="_blank" rel="noreferrer" onClick={() => complete(i.id)} className="btn btn-sm bg-[#e4f6ea] text-[#0d6b3a] hover:bg-[#d3f0dd]">
+                    <a href={i.href} target="_blank" rel="noreferrer" onClick={() => complete(i.id)} className="btn btn-sm justify-center bg-[#e4f6ea] text-[#0d6b3a] hover:bg-[#d3f0dd] sm:min-w-[10.5rem]">
                       <WhatsAppIcon className="h-4 w-4" /><span className="hidden sm:inline">{i.action}</span><span className="sm:hidden">Nudge</span>
                     </a>
                   ) : (
-                    <Link href={i.href} className="btn-ghost btn-sm">{i.action}</Link>
+                    <Link href={i.href} className="btn-ghost btn-sm justify-center sm:min-w-[10.5rem]">{i.action}</Link>
                   )}
                   <button onClick={() => complete(i.id)} aria-label={`Mark "${i.title}" done`}
                     className="grid h-9 w-9 place-items-center rounded-full text-faint transition-colors hover:bg-ok-bg hover:text-ok">

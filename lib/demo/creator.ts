@@ -15,7 +15,7 @@ export const EXTRA_BRIEFS: DemoBrief[] = [
     categories: ["Fashion", "Lifestyle"], cities: ["Mumbai"], colleges_only: false, min_followers: 20_000, max_followers: 120_000, min_engagement: 4,
     deliverables: "1 Reel (45–60s haul) + 2 Stories with link sticker", budget_min: 7000, budget_max: 14000, apply_by: ahead(5), event_date: null,
     status: "open", applicants: 31, slots: 8, hue: 290,
-    description: "Style a full fest-week look from our pre-loved drop. Shoot it your way — mirror, campus corridor, or the walk to the fest. We send a ₹3,000 wardrobe credit before the shoot.",
+    description: "Style a full fest-week look from our pre-loved drop. Shoot it your way, mirror, campus corridor, or the walk to the fest. We send a ₹3,000 wardrobe credit before the shoot.",
   },
   {
     id: "b7", campaign_id: "k1", title: "Campus ambassador · fest season", brand_display: "Sip Soda", talent_kind: "any",
@@ -29,7 +29,7 @@ export const EXTRA_BRIEFS: DemoBrief[] = [
     categories: ["Tech", "Lifestyle"], cities: [], colleges_only: false, min_followers: null, max_followers: null, min_engagement: null,
     deliverables: "1 vertical unboxing video (raw + edited), usage rights 6 months", budget_min: 2500, budget_max: 5000, apply_by: ahead(3), event_date: null,
     status: "open", applicants: 64, slots: 25, hue: 215,
-    description: "Unbox our new earbuds on camera and give your honest first reaction. No posting needed — the brand runs it as an ad.",
+    description: "Unbox our new earbuds on camera and give your honest first reaction. No posting needed, the brand runs it as an ad.",
   },
 ];
 
@@ -68,7 +68,7 @@ export const ME_EARNINGS = {
 
 export const ME_CAMPUS = {
   ambassador: "shortlisted" as "none" | "interested" | "shortlisted" | "active",
-  ambassador_note: "Shortlisted for Sip Soda's fest-season crew at NMIMS — call on Thu, 4 pm.",
+  ambassador_note: "Shortlisted for Sip Soda's fest-season crew at NMIMS, call on Thu, 4 pm.",
   campus_briefs: 2,
   creators_from_college: 46,
 };

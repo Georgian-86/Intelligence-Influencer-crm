@@ -41,7 +41,7 @@ export default async function BrandHome() {
     <>
       <PageTitle
         eyebrow={new Date(today + "T00:00:00Z").toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" })}
-        title={<>Hello, {brand.userName.split(" ")[0]}.</>}
+        title={<>Hello, {brand.userName.split(" ")[0]}</>}
         subtitle={<>{campaigns.length} campaign{campaigns.length === 1 ? "" : "s"} running. {decisions ? <><span className="font-medium text-ink">{decisions} decision{decisions === 1 ? " is" : "s are"}</span> waiting on you, and campaigns move faster once they&apos;re done.</> : "Nothing is waiting on you right now."}</>}
         actions={<>
           {am.whatsapp && <a href={`https://wa.me/${am.whatsapp}`} className="btn-ghost"><MessageCircle className="h-4 w-4" /> WhatsApp {first}</a>}
@@ -53,27 +53,26 @@ export default async function BrandHome() {
       <section aria-labelledby="waiting" className="mb-10">
         <h2 id="waiting" className="mb-3 text-[18px] font-semibold">Waiting on you</h2>
         <div className="grid gap-4 lg:grid-cols-2">
-          <Link href={`/brand/campaigns/${sc.id}/shortlist`} className="group relative overflow-hidden rounded-[28px] bg-night p-6 text-white shadow-lg sm:p-7">
-            <div className="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full bg-[radial-gradient(closest-side,rgb(255_107_74/.35),transparent)]" aria-hidden />
-            <div className="relative flex items-center gap-2 text-[13px] text-white/70"><UserRoundCheck className="h-4 w-4" /> Shortlist · {sc.name}</div>
-            <div className="relative mt-4 flex items-end gap-3">
-              <span className="font-display text-[56px] font-bold leading-none tracking-[-0.04em] tabular-nums"><CountUp to={shortlist.length} /></span>
-              <span className="mb-1.5 text-[16px] leading-snug text-white/85">creator{shortlist.length === 1 ? "" : "s"} to approve<br />{shortlist.length ? `you need ${target}` : "all caught up"}</span>
+          <Link href={`/brand/campaigns/${sc.id}/shortlist`} className="group card relative overflow-hidden p-6 transition-shadow hover:shadow-md sm:p-7">
+            <div className="flex items-center gap-2 text-[13px] text-mute"><UserRoundCheck className="h-4 w-4" /> Shortlist · {sc.name}</div>
+            <div className="mt-4 flex items-end gap-3">
+              <span className="font-display text-[44px] font-semibold leading-none tracking-[-0.035em] tabular-nums"><CountUp to={shortlist.length} /></span>
+              <span className="mb-1.5 text-[16px] leading-snug text-ink-2">creator{shortlist.length === 1 ? "" : "s"} to approve<br />{shortlist.length ? `you need ${target}` : "all caught up"}</span>
             </div>
-            <div className="relative mt-5 flex flex-wrap items-center justify-between gap-4">
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-4">
               <div className="flex items-center gap-3">
                 {shortlist.length > 0 && <AvatarStack people={shortlist.map((c) => ({ name: c.name, hue: c.hue }))} max={5} size={30} />}
-                {brand.demo && <span className="flex items-center gap-1.5 text-[13px] text-white/75"><Clock className="h-3.5 w-3.5" /> Due tomorrow, 6 pm</span>}
+                {brand.demo && <span className="flex items-center gap-1.5 text-[13px] text-mute"><Clock className="h-3.5 w-3.5" /> Due tomorrow, 6 pm</span>}
               </div>
-              <span className="btn-flame btn-lg group-hover:brightness-105">{shortlist.length ? "Review shortlist" : "See shortlist"} <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" /></span>
+              <span className="btn-primary btn-lg">{shortlist.length ? "Review shortlist" : "See shortlist"} <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" /></span>
             </div>
-            <p className="relative mt-4 text-[12.5px] text-white/60">{shortlist.length ? <>Go-live on {shortDate(sc.go_live)} depends on this. Takes about {Math.max(2, Math.round(shortlist.length / 2))} minutes.</> : "New creators appear here when Vigor shares them."}</p>
+            <p className="mt-4 text-[12.5px] text-mute">{shortlist.length ? <>Go-live on {shortDate(sc.go_live)} depends on this. Takes about {Math.max(2, Math.round(shortlist.length / 2))} minutes.</> : "New creators appear here when Vigor shares them."}</p>
           </Link>
 
           <Link href={`/brand/campaigns/${rc.id}/review`} className="group card relative overflow-hidden p-6 transition-shadow hover:shadow-md sm:p-7">
             <div className="flex items-center gap-2 text-[13px] text-mute"><Clapperboard className="h-4 w-4" /> Content review · {rc.name}</div>
             <div className="mt-4 flex items-end gap-3">
-              <span className="font-display text-[56px] font-bold leading-none tracking-[-0.04em] tabular-nums"><CountUp to={reviews.length} /></span>
+              <span className="font-display text-[44px] font-semibold leading-none tracking-[-0.035em] tabular-nums"><CountUp to={reviews.length} /></span>
               <span className="mb-1.5 text-[16px] leading-snug text-ink-2">draft{reviews.length === 1 ? "" : "s"} to review<br />{reviews.length ? `${reviews.filter((r) => r.kind === "Reel").length} Reels, ${reviews.filter((r) => r.kind === "Story").length} Story` : "all caught up"}</span>
             </div>
             <div className="mt-5 flex flex-wrap items-center justify-between gap-4">
