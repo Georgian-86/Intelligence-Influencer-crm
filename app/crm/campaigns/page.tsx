@@ -97,7 +97,7 @@ export default async function Campaigns({ searchParams }: { searchParams: Promis
           })}
         </ul>
       )}
-      <p className="mt-4 text-[12px] text-mute">The dark tick on each budget bar marks time elapsed — spend running ahead of it turns flame.</p>
+      <p className="mt-4 text-[12px] text-mute">The dark tick on each budget bar marks time elapsed. Spend running ahead of it turns flame.</p>
     </>
   );
 }

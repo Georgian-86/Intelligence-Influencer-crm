@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { clsx } from "clsx";
-import { ArrowRight, BadgeCheck, Check, GraduationCap, MapPin, Mic, Sparkles, Star, Wallet } from "lucide-react";
+import { ArrowRight, BadgeCheck, Check, GraduationCap, MapPin, Mic, Star, Wallet, LockOpen } from "lucide-react";
 import { Avatar, Progress } from "@/components/kit";
 import { InstagramIcon, WhatsAppIcon } from "@/components/brand/icons";
 
@@ -15,7 +15,7 @@ const EASE = [0.16, 1, 0.3, 1] as const;
 const TABS: Tab[] = [
   {
     id: "creators", label: "Creators",
-    title: <>Your handle is your <em className="font-serif font-normal text-cobalt">portfolio</em>.</>,
+    title: <>Your handle is your portfolio</>,
     body: "Any size, any niche. Add your Instagram handle once and your profile stays current on its own.",
     steps: [["Add your @handle", "We fetch followers, engagement and recent posts."], ["Get matched briefs", "Only campaigns that fit your niche, city and rate."], ["Post, get paid", "Content review, go-live and payout tracking in one place."]],
     cta: { href: "/register?type=influencer", label: "Join as a creator" },
@@ -23,7 +23,7 @@ const TABS: Tab[] = [
   },
   {
     id: "college", label: "College creators",
-    title: <>Your campus is an <em className="font-serif font-normal text-cobalt">audience</em>.</>,
+    title: <>Your campus is an audience</>,
     body: "Brands pay for campus reach. Tell us where you study and you unlock fest, ambassador and sampling briefs.",
     steps: [["Answer one question", "Are you in college? Pick your campus from the list."], ["Become a campus face", "Ambassador, fest and launch briefs at your college."], ["Grow with your batch", "Ranks from Bronze to Platinum as you deliver."]],
     cta: { href: "/register?type=influencer", label: "Join from your campus" },
@@ -31,15 +31,15 @@ const TABS: Tab[] = [
   },
   {
     id: "event", label: "Event talent",
-    title: <>Gigs that find <em className="font-serif font-normal text-cobalt">you</em>.</>,
-    body: "Promoters, hosts, DJs, dancers, comics and crew — booked for activations, fests and launches in your city.",
+    title: <>Gigs that find you</>,
+    body: "Promoters, hosts, DJs, dancers, comics and crew, booked for activations, fests and launches in your city.",
     steps: [["Build a gig profile", "Skills, languages, rates and a short showreel."], ["Confirm on WhatsApp", "Call time, venue and brief arrive as one message."], ["Ratings that rebook", "Every gig adds to your rating and reliability score."]],
     cta: { href: "/register?type=event", label: "Join as event talent" },
     mock: <EventMock />,
   },
   {
     id: "brands", label: "Brands",
-    title: <>A shortlist by <em className="font-serif font-normal text-cobalt">tomorrow</em>.</>,
+    title: <>A shortlist by tomorrow</>,
     body: "Tell us the goal, cities and budget. Vigor's team returns verified creators and on-ground talent, then runs the campaign.",
     steps: [["Send a brief", "Two minutes, from any device."], ["Approve from your phone", "A review link with real, fetched metrics."], ["Track every post", "Live views at 24h, 72h and 7 days, in one report."]],
     cta: { href: "/brands", label: "Send a brief" },
@@ -109,7 +109,6 @@ export function AudienceSwitcher() {
           </motion.div>
         </AnimatePresence>
         <div className="relative min-h-[380px] overflow-hidden rounded-[28px] bg-canvas-2 p-5 sm:p-8" aria-hidden>
-          <div className="absolute -right-16 -top-16 h-64 w-64 rounded-full bg-[radial-gradient(closest-side,rgb(43_75_255/.18),transparent)]" />
           <AnimatePresence mode="wait" initial={false}>
             <motion.div key={t.id} initial={reduce ? false : { opacity: 0, scale: 0.97, y: 16 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={reduce ? undefined : { opacity: 0, scale: 0.98 }} transition={{ duration: 0.45, ease: EASE }} className="relative grid h-full place-items-center">
               {t.mock}
@@ -145,7 +144,7 @@ function CreatorMock() {
       </MockCard>
       <MockCard className="relative -mt-2 ml-8 w-[88%]">
         <div className="flex items-center justify-between"><span className="text-[12px] font-semibold text-cobalt">New match · 94%</span><span className="chip">₹8,500</span></div>
-        <div className="mt-1.5 text-[14px] font-semibold text-ink">Glow Week Sampling — Nua</div>
+        <div className="mt-1.5 text-[14px] font-semibold text-ink">Glow Week Sampling. Nua</div>
         <div className="mt-1 text-[12.5px] text-mute">1 Reel + 2 Stories · Mumbai</div>
       </MockCard>
     </div>
@@ -165,9 +164,9 @@ function CollegeMock() {
       </div>
       <ul className="mt-2 overflow-hidden rounded-xl border border-line text-[13.5px]">
         <li className="flex items-center justify-between bg-cobalt-50 px-3 py-2.5 font-medium text-ink">Mithibai College <span className="text-[12px] text-mute">Mumbai</span></li>
-        <li className="flex items-center justify-between px-3 py-2.5 text-ink-2">Mithibai — Junior College <span className="text-[12px] text-mute">Mumbai</span></li>
+        <li className="flex items-center justify-between px-3 py-2.5 text-ink-2">Mithibai. Junior College <span className="text-[12px] text-mute">Mumbai</span></li>
       </ul>
-      <div className="mt-3 flex items-center gap-1.5 text-[12.5px] font-medium text-ok"><Sparkles className="h-3.5 w-3.5" /> 3 campus briefs unlocked</div>
+      <div className="mt-3 flex items-center gap-1.5 text-[12.5px] font-medium text-ok"><LockOpen className="h-3.5 w-3.5" /> 3 campus briefs unlocked</div>
     </MockCard>
   );
 }
@@ -180,7 +179,7 @@ function EventMock() {
           <span className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-flame-700"><Mic className="h-3.5 w-3.5" /> Event host · Freshers&apos; Night</span>
           <span className="chip">₹12,000/day</span>
         </div>
-        <div className="mt-2 text-[15px] font-semibold text-ink">boAt — Pune campus tour</div>
+        <div className="mt-2 text-[15px] font-semibold text-ink">boAt. Pune campus tour</div>
         <div className="mt-1 flex items-center gap-1 text-[12.5px] text-mute"><MapPin className="h-3.5 w-3.5" /> Symbiosis · Sat, 6:00 pm call time</div>
         <div className="mt-3 flex items-center gap-2"><Progress value={72} /><span className="shrink-0 text-[12px] font-medium text-ink-2">Gold · 72%</span></div>
       </MockCard>

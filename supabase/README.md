@@ -6,8 +6,8 @@
 
 ## Project that already has the original tables
 Run any migrations it hasn't had yet, in order. A project that already has `0005` needs only
-`migrations/0006_execution.sql`, `migrations/0007_instagram_cache.sql` `migrations/0009_audience.sql` and `migrations/0010_instagram_login.sql` (deliverables, content review, brand sharing, payouts, invoices and the
-private `deliverables` storage bucket; `0009` adds audience demographics and benchmarks, `0010` Instagram Login connections), then `seed.sql`. `0006` is safe to run more than once.
+`migrations/0006_execution.sql`, `migrations/0007_instagram_cache.sql`, `migrations/0008_talent_lists.sql`, `migrations/0009_audience.sql` and `migrations/0010_instagram_login.sql` (deliverables, content review, brand sharing, payouts, invoices and the
+private `deliverables` storage bucket; `0008` adds creator lists, `0009` audience demographics and benchmarks, `0010` Instagram Login connections), then `seed.sql`. `0006` is safe to run more than once.
 
 With the Supabase CLI linked to the project, `supabase db push` applies the migrations and
 `supabase db reset` (local only) applies migrations plus `seed.sql`.

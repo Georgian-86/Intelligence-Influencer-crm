@@ -2,7 +2,7 @@
 
 import { useId, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { Briefcase, Check, GraduationCap, Plus, Search, Sparkles, X } from "lucide-react";
+import { Briefcase, Check, GraduationCap, Plus, Search, X, Info } from "lucide-react";
 import { clsx } from "clsx";
 import { searchColleges } from "@/lib/colleges";
 import { GRAD_YEARS, type Draft } from "./types";
@@ -19,7 +19,7 @@ export function StepCollege({ d, set, suggestion, error }: {
     <div>
       <h1 className="font-display text-[34px] font-bold leading-[1.05] tracking-[-0.04em] sm:text-[42px]">Are you in college right now?</h1>
       <p className="mt-3 flex items-start gap-2 text-[15.5px] leading-relaxed text-ink-2">
-        <Sparkles className="mt-1 h-4 w-4 shrink-0 text-cobalt" />
+        <Info className="mt-1 h-4 w-4 shrink-0 text-cobalt" />
         Most of our brand campaigns are on campus. Students get first pick of fest, sampling and ambassador briefs.
       </p>
 
@@ -72,7 +72,7 @@ export function StepCollege({ d, set, suggestion, error }: {
       </AnimatePresence>
       {d.inCollege === false && (
         <p className="mt-5 rounded-[16px] bg-canvas-2/70 px-4 py-3 text-[14px] text-ink-2" role="status">
-          No problem — you&apos;ll still see city and online briefs. You can add a college later.
+          No problem, you&apos;ll still see city and online briefs. You can add a college later.
         </p>
       )}
       {error && <p role="alert" className="mt-4 rounded-[14px] bg-bad-bg px-3.5 py-2.5 text-[13.5px] font-medium text-bad">{error}</p>}
@@ -119,7 +119,7 @@ function CollegePicker({ d, set, suggestion }: { d: Draft; set: (p: Partial<Draf
       {suggestion && !q && (
         <button type="button" onClick={() => choose({ id: suggestion.id, name: suggestion.name, city: suggestion.city, custom: false })}
           className="mb-2.5 flex w-full items-center gap-3 rounded-[16px] border border-dashed border-cobalt/50 bg-cobalt-50/60 p-3 text-left transition-colors hover:bg-cobalt-50">
-          <Sparkles className="h-4 w-4 shrink-0 text-cobalt" />
+          <Info className="h-4 w-4 shrink-0 text-cobalt" />
           <span className="min-w-0 flex-1 text-[14px]">
             <span className="font-semibold">{suggestion.name}?</span>
             <span className="block text-[12.5px] text-mute">Suggested from your {suggestion.source === "email" ? "email" : "Instagram bio"}</span>

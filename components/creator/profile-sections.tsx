@@ -90,7 +90,7 @@ export function AboutSection({ init }: { init: { bio: string | null; city: strin
             ["Niches", v.categories.length ? v.categories.join(", ") : missing("Add your niches")],
             ["City", v.city ?? missing("Add your city")],
             ["Languages", v.languages.length ? v.languages.join(", ") : missing("Add languages")],
-            ["Date of birth", v.dob ? new Date(v.dob).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" }) : missing("Some brands need 18+ — add it")],
+            ["Date of birth", v.dob ? new Date(v.dob).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" }) : missing("Some brands need 18+")],
           ]} />
         </div>
       }
@@ -150,7 +150,7 @@ export function ContactSection({ init }: { init: { whatsapp: string | null; emai
   const [v, setV] = useState(init.whatsapp);
   const [draft, setDraft] = useState(init.whatsapp ?? "");
   return (
-    <Editable id="contact" title="Contact" sub="Never shown to brands — Vigor mediates every collab." empty={!v}
+    <Editable id="contact" title="Contact" sub="Never shown to brands. Vigor mediates every collab." empty={!v}
       onSave={() => { setV(draft || null); return { whatsapp: draft || null }; }}
       view={<Dl rows={[["WhatsApp", v ?? missing("Add to get briefs instantly")], ["Email", init.email ?? missing("—")]]} />}
       edit={<div><label className="label" htmlFor="wa2">WhatsApp number</label><input id="wa2" inputMode="tel" className="input" value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="+91 98765 43210" /></div>}
@@ -166,7 +166,7 @@ export function PortfolioSection({ init }: { init: string[] }) {
       onSave={() => { const clean = draft.filter((u) => /^https?:\/\//i.test(u)); setV(clean); return { portfolio: clean }; }}
       view={v.length ? (
         <ul className="space-y-2">{v.map((u) => <li key={u}><a href={u} target="_blank" rel="noreferrer" className="block truncate text-[14px] font-medium text-cobalt hover:underline">{u.replace(/^https?:\/\//, "")}</a></li>)}</ul>
-      ) : <p className="text-[14px] text-mute">Add work beyond Instagram — event clips, a showreel, a campaign you&apos;re proud of.</p>}
+      ) : <p className="text-[14px] text-mute">Add work beyond Instagram, event clips, a showreel, a campaign you&apos;re proud of.</p>}
       edit={<div className="space-y-2">{draft.map((u, i) => <input key={i} className="input" inputMode="url" placeholder="https://…" aria-label={`Portfolio link ${i + 1}`} value={u} onChange={(e) => setDraft(draft.map((x, k) => (k === i ? e.target.value : x)))} />)}</div>}
     />
   );

@@ -57,7 +57,7 @@ export default async function Briefs({ searchParams }: { searchParams: Promise<{
       {list.length ? (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{list.map((b) => <MatchCard key={b.id} b={b} />)}</div>
       ) : (
-        <EmptyState title="Nothing here yet" body="Try another filter — or check back soon, new briefs drop every week." icon={<SearchX className="h-5 w-5" />} action={<Link href="/dashboard/briefs" className="btn-ghost">Show best matches</Link>} />
+        <EmptyState title="Nothing here yet" body="Try another filter or check back soon. New briefs drop every week." icon={<SearchX className="h-5 w-5" />} action={<Link href="/dashboard/briefs" className="btn-ghost">Show best matches</Link>} />
       )}
 
       {other.length > 0 && f === "all" && (

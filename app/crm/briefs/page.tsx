@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { FileText, WandSparkles } from "lucide-react";
+import { FileText, MessageSquareText } from "lucide-react";
 import { EmptyState } from "@/components/kit";
 import { BrandTile, PageHeader } from "@/components/crm/ui";
 import { dueLabel, shortDate } from "@/components/crm/format";
@@ -13,7 +13,7 @@ export default async function Briefs() {
   return (
     <>
       <PageHeader title="Briefs" subtitle={`${briefs.filter((b) => b.status === "open").length} open · creators see a brief only when they match it`}
-        actions={can(agency, "brief.manage") && <Link href="/crm/briefs/new" className="btn-primary"><WandSparkles className="h-4 w-4" /> New brief from a message</Link>} />
+        actions={can(agency, "brief.manage") && <Link href="/crm/briefs/new" className="btn-primary"><MessageSquareText className="h-4 w-4" /> New brief from a message</Link>} />
       {briefs.length === 0 ? <EmptyState icon={<FileText className="h-5 w-5" />} title="No briefs yet" body="Paste a brand's WhatsApp or email and we'll structure it into a brief." action={<Link href="/crm/briefs/new" className="btn-primary btn-sm">New brief</Link>} /> : (
         <div className="card overflow-hidden">
           <ul className="divide-y divide-line">

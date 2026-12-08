@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { ArrowRight, ArrowUpRight, Check, GraduationCap } from "lucide-react";
 import { HeaderBar } from "@/components/landing/header-bar";
 import { SiteFooter } from "@/components/marketing/site-footer";
-import { Faq, Serif } from "@/components/landing/sections";
+import { Faq } from "@/components/landing/sections";
 import { JsonLd, breadcrumbs, faqPage } from "@/components/marketing/json-ld";
 import { Breadcrumbs, CreatorTile, H2, StatRow } from "@/components/marketing/seo-blocks";
 import { COLLEGES, campusKind, cityStats, collegeSlug, collegeStats, collegesIn, creatorsIn, fmtIN, getCollege } from "@/components/marketing/seo-data";
@@ -21,7 +21,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const s = collegeStats(c);
   const k = campusKind(c);
   const short = c.short ?? c.name;
-  const title = `${short} creators & campus ambassadors — ${s.city.name}`;
+  const title = `${short} creators & campus ambassadors, ${s.city.name}`;
   const description = `About ${s.creators} student creators from ${c.name}, ${s.city.name} (${k.kind}). Average engagement ${s.er}%. Hire ${short} campus ambassadors and creators, or join free with your Instagram handle.`;
   return {
     title, description,
@@ -71,13 +71,12 @@ export default async function CollegePage({ params }: Props) {
       <main id="main" className="overflow-x-clip">
         <section className="grain relative isolate pb-16 pt-32 sm:pt-40" aria-labelledby="col-title">
           <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
-            <div className="absolute left-[-15%] top-[-20rem] h-[50rem] w-[50rem] rounded-full bg-[radial-gradient(closest-side,rgb(220_229_255/.95),transparent_70%)]" />
           </div>
           <div className="mx-auto grid max-w-[1240px] gap-12 px-5 sm:px-8 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)] lg:items-end lg:gap-16">
             <div>
               <Breadcrumbs items={[{ name: "Home", href: "/" }, { name: city.name, href: `/creators/${city.slug}` }, { name: short }]} />
               <h1 id="col-title" className="mt-6 font-display text-[clamp(3rem,6.6vw,5.5rem)] font-bold leading-[0.94] tracking-[-0.05em] text-ink">
-                Creators at <Serif>{short}</Serif>
+                Creators at {short}
               </h1>
               <p className="mt-4 text-[15px] font-medium text-mute">{c.name} · {city.name}, {city.state}</p>
               <p className="mt-6 max-w-xl text-[18px] leading-relaxed text-ink-2">
@@ -86,9 +85,9 @@ export default async function CollegePage({ params }: Props) {
             </div>
             <div className="rounded-[28px] bg-night p-6 text-white shadow-lg sm:p-8">
               <p className="text-[14px] text-white/70">Studying at {short}?</p>
-              <p className="mt-2 font-display text-[28px] font-bold leading-[1.05] tracking-[-0.035em]">We ask one question: <em className="font-serif font-normal text-cobalt-300">are you in college?</em></p>
+              <p className="mt-2 font-display text-[28px] font-bold leading-[1.05] tracking-[-0.035em]">We ask one question: are you in college?</p>
               <ul className="mt-5 space-y-2 text-[14.5px] text-white/85">
-                {["Join with your Instagram handle", `Pick ${short} — unlock campus briefs`, "Get paid per campaign"].map((t) => (
+                {["Join with your Instagram handle", `Pick ${short}, unlock campus briefs`, "Get paid per campaign"].map((t) => (
                   <li key={t} className="flex items-center gap-2"><Check className="h-4 w-4 text-mint" aria-hidden />{t}</li>
                 ))}
               </ul>
@@ -110,7 +109,7 @@ export default async function CollegePage({ params }: Props) {
             <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
               <div>
                 <H2 id="mix-title">{s.sample.length ? `From ${short}` : `Near ${short}`}</H2>
-                <p className="mt-4 max-w-xl text-[16px] text-ink-2">{s.sample.length ? "Creators who list this campus, with stats fetched from Instagram." : `Top ${city.name} creators on nearby campuses — a ${short} shortlist is built per brief.`}</p>
+                <p className="mt-4 max-w-xl text-[16px] text-ink-2">{s.sample.length ? "Creators who list this campus, with stats fetched from Instagram." : `Top ${city.name} creators on nearby campuses, a ${short} shortlist is built per brief.`}</p>
               </div>
               <div>
                 <h3 className="text-[13px] font-medium text-mute">Strong niches on this campus</h3>
@@ -142,7 +141,7 @@ export default async function CollegePage({ params }: Props) {
         <section className="py-20 sm:py-24" aria-labelledby="colfaq-title">
           <div className="mx-auto grid max-w-[1240px] gap-10 px-5 sm:px-8 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-16">
             <div>
-              <H2 id="colfaq-title">{short}, <Serif>answered</Serif>.</H2>
+              <H2 id="colfaq-title">Questions about {short} creators</H2>
               <Link href="/brands" className="btn-dark btn-lg mt-8">Hire {short} creators</Link>
             </div>
             <Faq items={faqs} />

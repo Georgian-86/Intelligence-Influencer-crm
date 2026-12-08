@@ -71,7 +71,7 @@ export function Bento() {
         </div>
       </Tile>
 
-      <Tile className="lg:col-span-2" title="Payouts you can track" body="Every deliverable shows its rate, approval and payment status — no chasing.">
+      <Tile className="lg:col-span-2" title="Payouts you can track" body="Every deliverable shows its rate, approval and payment status, no chasing.">
         <ul className="space-y-2 text-[13px]">
           {[["Reel · Domino's", "₹9,000", "Paid", "bg-ok-bg text-ok"], ["Stories · NUUK", "₹4,500", "Processing", "bg-info-bg text-info"], ["Event · boAt", "₹12,000", "Scheduled", "bg-canvas-2 text-ink-2"]].map(([k, v, s, c]) => (
             <li key={k} className="flex items-center gap-2 rounded-xl bg-canvas px-3 py-2">
@@ -82,7 +82,7 @@ export function Bento() {
         </ul>
       </Tile>
 
-      <Tile className="lg:col-span-2" tone="cobalt" title="Campus targeting" body="Target by city, campus and graduation year — reach a batch, not just a pincode.">
+      <Tile className="lg:col-span-2" tone="cobalt" title="Campus targeting" body="Target by city, campus and graduation year, reach a batch, not just a pincode.">
         <div className="flex flex-wrap gap-2">
           {["NMIMS", "Mithibai", "Xavier's", "SRCC", "Christ", "Symbiosis", "IIT Bombay"].map((c, i) => (
             <span key={c} className={clsx("inline-flex h-8 items-center gap-1 rounded-full px-3 text-[13px] font-medium transition-transform duration-500 ease-out-expo group-hover:-translate-y-0.5",
@@ -93,7 +93,7 @@ export function Bento() {
         </div>
       </Tile>
 
-      <Tile className="md:col-span-2 lg:col-span-2" title="Verified insights" body="Creators can connect Instagram insights for audience age, gender and city — marked verified for brands.">
+      <Tile className="md:col-span-2 lg:col-span-2" title="Verified insights" body="Creators can connect Instagram insights for audience age, gender and city, marked verified for brands.">
         <div className="space-y-2.5">
           {[["18–24 yrs", 68], ["Female", 61], ["Mumbai", 41]].map(([k, v]) => (
             <div key={k} className="flex items-center gap-3 text-[13px]">

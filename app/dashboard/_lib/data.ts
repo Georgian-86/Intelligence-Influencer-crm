@@ -17,7 +17,7 @@ export const DEMO_SYNC_COOKIE = "vtn_demo_synced";
 export const DEMO_PROFILE_COOKIE = "vtn_demo_profile";
 
 const NEXT_STEP: Record<string, string> = {
-  interested: "Vigor is reviewing applicants — you'll hear back on WhatsApp.",
+  interested: "Vigor is reviewing applicants. You'll hear back on WhatsApp.",
   shortlisted: "The brand is reviewing shortlists. Keep your DMs open.",
   contacted: "Reply to Vigor on WhatsApp to lock dates and fee.",
   negotiating: "Agree the fee with Vigor to get confirmed.",

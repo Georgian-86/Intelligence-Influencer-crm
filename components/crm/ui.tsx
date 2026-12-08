@@ -129,8 +129,8 @@ export function LinkTabs({ items, active }: { items: { href: string; label: stri
 export function BrandTile({ name, hue, size = 40, className }: { name: string; hue: number; size?: number; className?: string }) {
   const initials = name.replace(/[^A-Za-z0-9 ]/g, "").split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
   return (
-    <span aria-hidden className={clsx("inline-grid shrink-0 place-items-center rounded-[12px] font-display font-bold text-white", className)}
-      style={{ width: size, height: size, fontSize: size * 0.36, background: `linear-gradient(145deg, hsl(${hue} 78% 58%), hsl(${(hue + 35) % 360} 70% 38%))` }}>
+    <span aria-hidden className={clsx("inline-grid shrink-0 place-items-center rounded-[10px] font-semibold", className)}
+      style={{ width: size, height: size, fontSize: size * 0.36, background: `hsl(${hue} 55% 93%)`, color: `hsl(${hue} 45% 32%)`, boxShadow: `inset 0 0 0 1px hsl(${hue} 40% 85%)` }}>
       {initials}
     </span>
   );

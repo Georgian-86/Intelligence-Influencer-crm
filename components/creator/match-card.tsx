@@ -24,13 +24,13 @@ export function MatchCard({ b, className }: { b: BriefVM; className?: string }) 
         <Deadline date={b.applyBy} />
       </div>
 
-      <ul className="mt-4 space-y-1.5 text-[13.5px] text-ink-2">
+      <ul className="mb-5 mt-4 space-y-1.5 text-[13.5px] text-ink-2">
         {b.reasons.map((r) => (
           <li key={r} className="flex items-start gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-ok" strokeWidth={2.4} />{r}</li>
         ))}
       </ul>
 
-      <div className="mt-auto flex items-end justify-between gap-3 pt-5">
+      <div className="mt-auto flex items-center justify-between gap-3 border-t border-line pt-4">
         <div>
           <div className="text-[12px] text-mute">Payout</div>
           <div className="whitespace-nowrap font-display text-[17px] font-bold tracking-[-0.02em] tabular-nums sm:text-[19px]">{payout(b.budgetMin, b.budgetMax)}</div>

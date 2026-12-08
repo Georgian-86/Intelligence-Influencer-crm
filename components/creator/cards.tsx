@@ -84,7 +84,6 @@ export function CampusCard({ c }: { c: CampusVM }) {
   const status = { none: "Not applied", interested: "On the list", shortlisted: "Shortlisted", active: "Active ambassador" }[c.ambassador];
   return (
     <section className="grain relative overflow-hidden rounded-[20px] bg-night p-5 text-white" aria-labelledby="campus-h">
-      <div aria-hidden className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-[radial-gradient(closest-side,rgb(43_75_255/.6),transparent)]" />
       <div className="relative">
         <div className="flex items-center justify-between">
           <h2 id="campus-h" className="flex items-center gap-2 text-[13px] font-semibold text-white/70"><GraduationCap className="h-4 w-4" /> Your campus</h2>

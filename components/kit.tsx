@@ -5,16 +5,16 @@
 import { clsx } from "clsx";
 import type { ReactNode } from "react";
 
-/* ---------- Avatar: gradient initials (no third-party images needed) ---------- */
+/* ---------- Avatar: flat tinted initials (no third-party images needed) ---------- */
 export function Avatar({ name, hue = 228, size = 36, ring = false, className }: { name: string; hue?: number; size?: number; ring?: boolean; className?: string }) {
   const initials = name.replace(/[@._]/g, " ").split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase()).join("");
   return (
     <span
       aria-hidden
-      className={clsx("relative inline-grid shrink-0 place-items-center overflow-hidden rounded-full font-display font-semibold text-white", ring && "ring-2 ring-surface", className)}
+      className={clsx("relative inline-grid shrink-0 place-items-center overflow-hidden rounded-full font-semibold", ring && "ring-2 ring-surface", className)}
       style={{
         width: size, height: size, fontSize: Math.max(10, size * 0.36),
-        background: `radial-gradient(120% 120% at 25% 20%, hsl(${hue} 95% 72%), hsl(${(hue + 40) % 360} 80% 52%) 55%, hsl(${(hue + 70) % 360} 70% 30%))`,
+        background: `hsl(${hue} 55% 93%)`, color: `hsl(${hue} 45% 32%)`, boxShadow: `inset 0 0 0 1px hsl(${hue} 40% 85%)`,
       }}
     >
       {initials}
@@ -123,15 +123,15 @@ export function Panel({ title, action, children, className, bodyClass, subtitle 
 export function MediaTile({ hue, type, views, className, thumb }: { hue: number; type?: string; views?: number | null; className?: string; thumb?: string | null }) {
   return (
     <div className={clsx("group relative aspect-[4/5] overflow-hidden rounded-[14px]", className)}
-      style={{ background: `linear-gradient(160deg, hsl(${hue} 85% 78%), hsl(${(hue + 50) % 360} 70% 52%) 60%, hsl(${(hue + 90) % 360} 60% 28%))` }}>
+      style={{ background: `hsl(${hue} 18% 90%)` }}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       {thumb && <img src={thumb} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />}
-      <div className="absolute inset-0 bg-[radial-gradient(60%_50%_at_30%_25%,rgb(255_255_255/.45),transparent)] transition-opacity duration-500 group-hover:opacity-70" />
+      {!thumb && <svg viewBox="0 0 24 24" className="absolute left-1/2 top-1/2 h-6 w-6 -translate-x-1/2 -translate-y-1/2 opacity-35" style={{ color: `hsl(${hue} 25% 30%)` }} aria-hidden><path fill="none" stroke="currentColor" strokeWidth="1.6" d="M4 5h16v14H4zM4 15l4-4 5 5 3-3 4 4" /></svg>}
       {type === "reel" && (
-        <svg viewBox="0 0 24 24" className="absolute right-2 top-2 h-4 w-4 text-white drop-shadow" aria-hidden><path fill="currentColor" d="M8 5v14l11-7z" /></svg>
+        <svg viewBox="0 0 24 24" className={clsx("absolute right-2 top-2 h-4 w-4", thumb ? "text-white drop-shadow" : "text-ink-2")} aria-hidden><path fill="currentColor" d="M8 5v14l11-7z" /></svg>
       )}
       {views != null && (
-        <span className="absolute bottom-2 left-2 rounded-full bg-black/35 px-2 py-0.5 text-[11px] font-semibold text-white backdrop-blur">
+        <span className="absolute bottom-2 left-2 rounded-full bg-black/55 px-2 py-0.5 text-[11px] font-semibold text-white">
           {compact(views)} views
         </span>
       )}

@@ -22,11 +22,11 @@ export function AuthScreen({ mode, next, type, notice, demo }: { mode: "register
           </Link>
         </header>
 
-        <div className="mx-auto flex w-full max-w-[420px] flex-1 flex-col justify-center py-10 lg:py-0">
+        <div className="mx-auto flex w-full max-w-[420px] flex-1 flex-col justify-center py-10">
           {register ? (
             <>
-              <h1 className="font-display text-[40px] font-bold leading-[1.02] tracking-[-0.045em] sm:text-[48px]">
-                Get brand collabs <span className="font-serif font-normal italic text-cobalt">on your campus.</span>
+              <h1 className="font-display text-[32px] font-semibold leading-[1.1] tracking-[-0.035em] sm:text-[36px]">
+                Get brand collabs on your campus
               </h1>
               <p className="mt-4 text-[16px] leading-relaxed text-ink-2">
                 Sign in, drop your Instagram handle, and we fill in the rest. About a minute, no forms.
@@ -34,7 +34,7 @@ export function AuthScreen({ mode, next, type, notice, demo }: { mode: "register
             </>
           ) : (
             <>
-              <h1 className="font-display text-[40px] font-bold leading-[1.02] tracking-[-0.045em] sm:text-[48px]">Welcome back.</h1>
+              <h1 className="font-display text-[32px] font-semibold leading-[1.1] tracking-[-0.035em] sm:text-[36px]">Welcome back</h1>
               <p className="mt-4 text-[16px] leading-relaxed text-ink-2">New briefs dropped since you last checked. Sign in to see your matches.</p>
             </>
           )}

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import { PLATFORM_STATS } from "@/lib/demo/fixtures";
 import { HeaderBar } from "@/components/landing/header-bar";
 import { SiteFooter } from "@/components/marketing/site-footer";
 import { Hero } from "@/components/landing/hero";
@@ -9,13 +10,13 @@ import { AudienceSwitcher } from "@/components/landing/audience-switcher";
 import { CampusMap, type MapCity } from "@/components/landing/campus-map";
 import { LaunchStory } from "@/components/landing/launch-story";
 import { Bento } from "@/components/landing/bento";
-import { CaseStudies, Faq, FAQS, FinalCta, Section, SectionHeading, Serif } from "@/components/landing/sections";
+import { CaseStudies, Faq, FAQS, FinalCta, Section, SectionHeading } from "@/components/landing/sections";
 import { JsonLd, faqPage } from "@/components/marketing/json-ld";
 import { CITY_INFO, cityStats, collegesIn, collegeSlug } from "@/components/marketing/seo-data";
 import { SITE } from "@/lib/site";
 
-const TITLE = "Vigor Talent Network — campus-first creators, college talent and event crews";
-const DESC = "Join India's campus-first talent network by Vigor Launchpad. Sign up with your Instagram handle — we fetch your stats — and get matched to live brand campaigns. Brands get a verified shortlist in a day.";
+const TITLE = "Vigor Talent Network: campus-first creators, college talent and event crews";
+const DESC = "Join India's campus-first talent network by Vigor Launchpad. Sign up with your Instagram handle. We fetch your stats and match you to live brand campaigns. Brands get a verified shortlist in a day.";
 
 export const metadata: Metadata = {
   title: { absolute: TITLE },
@@ -58,32 +59,32 @@ export default function Home() {
         <TrustStrip />
 
         <Section id="audiences" labelledBy="aud-title">
-          <SectionHeading id="aud-title" kicker="One network, four ways in" title={<>Built for everyone who <Serif>makes</Serif> a campaign.</>}
-            intro="Creators, college creators, event talent and brands each get their own path — and the same live data." />
+          <SectionHeading id="aud-title" kicker="One network, four ways in" title="Built for everyone who makes a campaign"
+            intro="Creators, college creators, event talent and brands each get their own path on the same live data." />
           <AudienceSwitcher />
         </Section>
 
         <Section id="campuses" labelledBy="campus-title" className="bg-canvas-2/60">
-          <SectionHeading id="campus-title" kicker="Campus map" title={<>We ask one question: <Serif>are you in college?</Serif></>}
+          <SectionHeading id="campus-title" kicker="Campus map" title={`Creators on ${PLATFORM_STATS.campuses} campuses`}
             intro="Say yes, pick your campus, and you unlock fest, ambassador and sampling briefs at your college. Brands can target a city, a campus or a graduating batch."
           />
           <CampusMap cities={cities} />
         </Section>
 
         <Section id="how" labelledBy="how-title">
-          <SectionHeading id="how-title" kicker="How it works" title={<>How a campaign <Serif>launches</Serif>.</>}
+          <SectionHeading id="how-title" kicker="How it works" title="How a campaign runs"
             intro="Seven steps from a brand's brief to a shareable report. Vigor's team runs every one of them with you." />
           <LaunchStory />
         </Section>
 
         <Section id="features" labelledBy="feat-title" className="pt-8 sm:pt-12">
-          <SectionHeading id="feat-title" kicker="Inside the platform" title={<>Less chasing. More <Serif>creating</Serif>.</>}
+          <SectionHeading id="feat-title" kicker="Inside the platform" title="What the platform does"
             action={<Link href="/join" className="btn-dark btn-lg group self-start lg:self-auto">Create your profile <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden /></Link>} />
           <Bento />
         </Section>
 
         <Section id="results" labelledBy="results-title" className="bg-canvas-2/60">
-          <SectionHeading id="results-title" kicker="Results" title={<>Numbers first. <Serif>Always.</Serif></>}
+          <SectionHeading id="results-title" kicker="Results" title="Recent campaign results"
             intro="Recent campaigns run through the network, tracked post by post." />
           <CaseStudies />
         </Section>
@@ -91,7 +92,7 @@ export default function Home() {
         <Section id="faq" labelledBy="faq-title">
           <div className="grid gap-10 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-16">
             <div>
-              <h2 id="faq-title" className="font-display text-[clamp(2.4rem,5vw,4rem)] font-bold leading-[0.98] tracking-[-0.045em] text-ink">Questions, <Serif>answered</Serif>.</h2>
+              <h2 id="faq-title" className="font-display text-[clamp(2rem,4vw,3.25rem)] font-semibold leading-[1.05] tracking-[-0.035em] text-ink">Frequently asked questions</h2>
               <p className="mt-5 max-w-sm text-[17px] leading-relaxed text-ink-2">Still unsure? Brands can <Link href="/brands" className="font-semibold text-cobalt underline-offset-4 hover:underline">send a brief</Link> and we&apos;ll reply within one working day.</p>
             </div>
             <Faq />

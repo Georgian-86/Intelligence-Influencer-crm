@@ -2,17 +2,17 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { clsx } from "clsx";
-import { BarChart3, Check, CircleCheck, Eye, FileText, MessageSquareText, Play, Send, Sparkles, Users } from "lucide-react";
+import { BarChart3, Check, CircleCheck, Eye, FileText, MessageSquareText, Play, Send, Users, Target } from "lucide-react";
 import { Avatar, MediaTile, Sparkline } from "@/components/kit";
 import { WhatsAppIcon } from "@/components/brand/icons";
 
 type Step = { key: string; title: string; body: string; icon: typeof FileText; frame: (on: boolean) => ReactNode };
 
 const STEPS: Step[] = [
-  { key: "brief", title: "Brief in", body: "A brand sends goals, cities, talent mix and budget — in two minutes, from a phone.", icon: FileText, frame: () => <BriefFrame /> },
-  { key: "match", title: "AI match", body: "Every creator is scored on niche, city, campus, engagement and past reliability. Not follower count alone.", icon: Sparkles, frame: (on) => <MatchFrame on={on} /> },
+  { key: "brief", title: "Brief in", body: "A brand sends goals, cities, talent mix and budget, in two minutes, from a phone.", icon: FileText, frame: () => <BriefFrame /> },
+  { key: "match", title: "Match", body: "Every creator is scored on niche, city, campus, engagement and past reliability. Not follower count alone.", icon: Target, frame: (on) => <MatchFrame on={on} /> },
   { key: "shortlist", title: "Shortlist", body: "Vigor's team hand-checks the top matches and sends a review link. The brand approves from their phone.", icon: Users, frame: (on) => <ShortlistFrame on={on} /> },
-  { key: "whatsapp", title: "WhatsApp brief", body: "Confirmed talent gets the brief, dates and deliverables on WhatsApp — where they actually reply.", icon: MessageSquareText, frame: (on) => <ChatFrame on={on} /> },
+  { key: "whatsapp", title: "WhatsApp brief", body: "Confirmed talent gets the brief, dates and deliverables on WhatsApp, where they actually reply.", icon: MessageSquareText, frame: (on) => <ChatFrame on={on} /> },
   { key: "review", title: "Content review", body: "Drafts land in a review room with time-stamped comments. One click to approve or ask for changes.", icon: Play, frame: () => <ReviewFrame /> },
   { key: "live", title: "Live", body: "Posts go live on schedule. Views, likes and comments are tracked automatically at 24h, 72h and 7 days.", icon: Eye, frame: (on) => <LiveFrame on={on} /> },
   { key: "report", title: "Report", body: "One shareable report: reach, views, engagement and cost per view, by city and by campus.", icon: BarChart3, frame: () => <ReportFrame /> },
@@ -38,7 +38,6 @@ export function LaunchStory() {
       <div className="hidden lg:block">
         <div className="sticky top-28">
           <div className="relative aspect-[5/4] overflow-hidden rounded-[36px] bg-night shadow-lg">
-            <div aria-hidden className="absolute inset-0 bg-[radial-gradient(70%_60%_at_70%_20%,rgb(43_75_255/.5),transparent_70%),radial-gradient(50%_40%_at_10%_90%,rgb(195_181_255/.25),transparent_70%)]" />
             <div className="absolute left-6 top-6 flex items-center gap-2 text-[13px] font-medium text-white/70">
               <span className="font-display text-[15px] font-bold text-white tabular-nums">{String(active + 1).padStart(2, "0")}</span>
               <span className="text-white/40">/ 07</span>
@@ -64,17 +63,16 @@ export function LaunchStory() {
           const Icon = s.icon;
           const on = i === active;
           return (
-            <li key={s.key} ref={(el) => { refs.current[i] = el; }} data-i={i} className="relative flex gap-5 pb-12 lg:min-h-[44vh] lg:pb-0" aria-current={on ? "step" : undefined}>
+            <li key={s.key} ref={(el) => { refs.current[i] = el; }} data-i={i} className="relative flex gap-5 pb-12 lg:pb-16" aria-current={on ? "step" : undefined}>
               <span className={clsx("relative z-10 grid h-10 w-10 shrink-0 place-items-center rounded-full border transition-[background-color,border-color,color] duration-300",
                 on ? "border-cobalt bg-cobalt text-white" : i < active ? "border-cobalt-200 bg-cobalt-50 text-cobalt" : "border-line bg-surface text-mute")}>
                 <Icon className="h-[18px] w-[18px]" aria-hidden />
               </span>
               <div className="min-w-0 flex-1 pt-1.5">
                 <div className="text-[13px] font-medium text-mute tabular-nums">Step {i + 1} of {STEPS.length}</div>
-                <h3 className={clsx("mt-1 font-display text-[clamp(1.6rem,2.6vw,2.25rem)] font-bold leading-[1.05] tracking-[-0.035em] transition-colors duration-300", on ? "text-ink" : "text-ink/45 max-lg:text-ink")}>{s.title}</h3>
+                <h3 className={clsx("mt-1 font-display text-[clamp(1.4rem,2.2vw,1.85rem)] font-semibold leading-[1.1] tracking-[-0.03em] transition-colors duration-300", on ? "text-ink" : "text-ink/45 max-lg:text-ink")}>{s.title}</h3>
                 <p className="mt-3 max-w-md text-[16px] leading-relaxed text-ink-2">{s.body}</p>
                 <div aria-hidden className="relative mt-6 grid aspect-[5/4] w-full max-w-[520px] place-items-center overflow-hidden rounded-[28px] bg-night p-5 lg:hidden">
-                  <div className="absolute inset-0 bg-[radial-gradient(70%_60%_at_70%_20%,rgb(43_75_255/.5),transparent_70%)]" />
                   <div className="relative w-full">{s.frame(true)}</div>
                 </div>
               </div>
@@ -110,7 +108,7 @@ function MatchFrame({ on }: { on: boolean }) {
   const rows = [["Riya Shah", 14, 96], ["Kabir Malhotra", 210, 93], ["Saanvi Rao", 330, 89], ["Om Kulkarni", 90, 84]] as const;
   return (
     <Frame>
-      <div className="flex items-center gap-2 text-[13px] font-semibold"><Sparkles className="h-4 w-4 text-cobalt" /> Scoring 12,480 profiles</div>
+      <div className="flex items-center gap-2 text-[13px] font-semibold"><Target className="h-4 w-4 text-cobalt" /> Scoring 12,480 profiles</div>
       <ul className="mt-3 space-y-2.5">
         {rows.map(([n, h, m], i) => (
           <li key={n} className="flex items-center gap-3">
@@ -151,7 +149,7 @@ function ChatFrame({ on }: { on: boolean }) {
   const msgs = [
     { me: false, t: "Hi Riya! You're confirmed for Campus Fest Takeover." },
     { me: false, t: "1 Reel + 3 Stories · draft due Fri · ₹9,000" },
-    { me: true, t: "YES — locking it in!" },
+    { me: true, t: "YES, locking it in!" },
   ];
   return (
     <Frame className="bg-[#efeae2]">

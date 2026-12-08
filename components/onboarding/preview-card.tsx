@@ -1,7 +1,7 @@
 "use client";
 
 import { motion, useReducedMotion } from "motion/react";
-import { BadgeCheck, GraduationCap, MapPin, Sparkles } from "lucide-react";
+import { BadgeCheck, GraduationCap, MapPin, Gauge } from "lucide-react";
 import { clsx } from "clsx";
 import { Avatar, MediaTile, km } from "@/components/kit";
 import { CountUp } from "@/components/motion/reveal";
@@ -42,8 +42,7 @@ export function PreviewCard({ d, fetching, variant = "full" }: { d: Draft; fetch
     <article aria-label="Profile preview" className="relative overflow-hidden rounded-[28px] border border-line bg-surface shadow-lg">
       {/* banner */}
       <div className="relative h-24 overflow-hidden"
-        style={{ background: p ? "linear-gradient(120deg, var(--color-cobalt), var(--color-cobalt-400) 45%, var(--color-lilac))" : "var(--color-canvas-2)" }}>
-        {p && <div aria-hidden className="absolute inset-0 bg-[radial-gradient(60%_120%_at_85%_0%,rgb(255_255_255/.45),transparent)]" />}
+        style={{ background: p ? "var(--color-cobalt-50)" : "var(--color-canvas-2)" }}>
         {fetching && <div className="skeleton absolute inset-0 rounded-none" />}
       </div>
 
@@ -148,7 +147,7 @@ export function PreviewCard({ d, fetching, variant = "full" }: { d: Draft; fetch
 
         <div className="mt-5 border-t border-line pt-4">
           <div className="flex items-center justify-between text-[12.5px]">
-            <span className="inline-flex items-center gap-1.5 font-medium text-ink-2"><Sparkles className="h-3.5 w-3.5 text-cobalt" /> Profile strength</span>
+            <span className="inline-flex items-center gap-1.5 font-medium text-ink-2"><Gauge className="h-3.5 w-3.5 text-cobalt" /> Profile strength</span>
             <span className="font-semibold tabular-nums">{strength}%</span>
           </div>
           <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-canvas-2">

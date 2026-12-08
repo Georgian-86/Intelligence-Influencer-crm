@@ -62,9 +62,9 @@ export function EnquiryBoard({ items: init, now, canConvert }: { items: EnquiryV
                       {e.budget && <span className="rounded-full bg-canvas-2 px-2 py-0.5 font-semibold tabular-nums text-ink">{e.budget}</span>}
                       {e.email && <a href={`mailto:${e.email}`} className="inline-flex items-center gap-1 text-mute hover:text-cobalt" aria-label={`Email ${e.contact}`}><Mail className="h-3.5 w-3.5" /></a>}
                       {e.phone && <a href={`https://wa.me/${e.phone.replace(/\D/g, "")}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-mute hover:text-cobalt" aria-label={`Message ${e.contact}`}><Phone className="h-3.5 w-3.5" /></a>}
-                      <span className="ml-auto flex gap-1.5">
-                        {e.status === "new" && <button onClick={() => move(e, "in_progress")} className="btn-quiet btn-sm h-8">Start <ArrowRight className="h-3.5 w-3.5" /></button>}
-                        {e.status !== "converted" && canConvert && <button onClick={() => convert(e)} className="btn-ghost btn-sm h-8"><Rocket className="h-3.5 w-3.5" /> Convert to campaign</button>}
+                      <span className="mt-1 flex w-full items-center gap-1.5 border-t border-line pt-3">
+                        {e.status === "new" && <button onClick={() => move(e, "in_progress")} className="btn-ghost btn-sm h-8">Start <ArrowRight className="h-3.5 w-3.5" /></button>}
+                        {e.status !== "converted" && canConvert && <button onClick={() => convert(e)} className="btn-ghost btn-sm ml-auto h-8"><Rocket className="h-3.5 w-3.5" /> Convert to campaign</button>}
                         {e.status === "converted" && <span className="text-[12px] font-semibold text-ok">Campaign created</span>}
                       </span>
                     </div>

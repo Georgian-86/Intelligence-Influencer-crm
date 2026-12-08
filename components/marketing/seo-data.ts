@@ -22,13 +22,13 @@ export type CityInfo = {
 export const CITY_INFO: CityInfo[] = [
   {
     slug: "mumbai", name: "Mumbai", lat: 19.08, lng: 72.88, state: "Maharashtra",
-    intro: "Vigor Launchpad's home city and the deepest pool in the network — from the Vile Parle college belt to South Mumbai's heritage campuses.",
+    intro: "Vigor Launchpad's home city and the deepest pool in the network, from the Vile Parle college belt to South Mumbai's heritage campuses.",
     scene: "Mumbai creators move fast: monsoon reels, Bandra café drops, fest-season takeovers and late-night food runs. Brands use the city to test a launch before going national.",
     niches: ["Fashion", "Food", "Lifestyle", "Comedy"], languages: ["English", "Hindi", "Marathi"],
   },
   {
     slug: "pune", name: "Pune", lat: 18.52, lng: 73.86, state: "Maharashtra",
-    intro: "A student city first — engineering, design and liberal-arts campuses packed into a few neighbourhoods, which makes on-ground activations quick to staff.",
+    intro: "A student city first: engineering, design and liberal-arts campuses packed into a few neighbourhoods, which makes on-ground activations quick to staff.",
     scene: "Pune audiences reward authenticity: hostel-life vlogs, ₹500 weekend guides, café hopping in Koregaon Park and tech-meets-campus content.",
     niches: ["Student / Campus", "Food", "Tech", "Travel"], languages: ["English", "Hindi", "Marathi"],
   },
@@ -40,7 +40,7 @@ export const CITY_INFO: CityInfo[] = [
   },
   {
     slug: "bangalore", name: "Bangalore", lat: 12.97, lng: 77.59, state: "Karnataka",
-    intro: "Where campus culture meets startup culture — creators here are as comfortable reviewing a gadget as covering a gig.",
+    intro: "Where campus culture meets startup culture. Creators here are as comfortable reviewing a gadget as covering a gig.",
     scene: "Expect tech explainers, indie-music nights, fitness and weekend getaways. Bangalore briefs often blend product sampling with creator content.",
     niches: ["Tech", "Music", "Fitness", "Lifestyle"], languages: ["English", "Kannada", "Hindi"],
   },
@@ -58,14 +58,14 @@ export const CITY_INFO: CityInfo[] = [
   },
   {
     slug: "kolkata", name: "Kolkata", lat: 22.57, lng: 88.36, state: "West Bengal",
-    intro: "Literary, artistic and fiercely loyal — Kolkata's campus creators build tight-knit audiences that actually reply.",
+    intro: "Literary, artistic and fiercely loyal. Kolkata's campus creators build tight-knit audiences that actually reply.",
     scene: "Think adda culture, Durga Puja season, film and photography. Brands come to Kolkata for depth of engagement rather than raw reach.",
     niches: ["Art & Design", "Photography", "Food", "Music"], languages: ["English", "Bengali", "Hindi"],
   },
   {
     slug: "ahmedabad", name: "Ahmedabad", lat: 23.02, lng: 72.57, state: "Gujarat",
     intro: "Home to some of India's most respected design, architecture and management schools.",
-    scene: "Ahmedabad creators are design-literate and entrepreneurial — strong for product launches, Navratri season and D2C brands that care about craft.",
+    scene: "Ahmedabad creators are design-literate and entrepreneurial, strong for product launches, Navratri season and D2C brands that care about craft.",
     niches: ["Art & Design", "Finance", "Food", "Lifestyle"], languages: ["English", "Gujarati", "Hindi"],
   },
   {
@@ -76,7 +76,7 @@ export const CITY_INFO: CityInfo[] = [
   },
   {
     slug: "goa", name: "Goa", lat: 15.5, lng: 73.83, state: "Goa",
-    intro: "Small campus count, outsized cultural pull — Goa creators set the tone for travel, music and festival content.",
+    intro: "Small campus count, outsized cultural pull. Goa creators set the tone for travel, music and festival content.",
     scene: "Beach-side events, live music and travel storytelling. Goa works best for experiential briefs and on-ground talent during the season.",
     niches: ["Travel", "Music", "Lifestyle", "Food"], languages: ["English", "Konkani", "Hindi"],
   },
@@ -130,15 +130,15 @@ export function campusKind(c: College): { kind: string; angle: string; niches: s
   if (/\biim\b|isb|nmims|management|symbiosis|business/.test(n))
     return { kind: "business & management", angle: "Finance explainers, internship stories and polished lifestyle content are this campus's strengths.", niches: ["Finance", "Lifestyle", "Student / Campus"] };
   if (/design|nid|cept|flame/.test(n))
-    return { kind: "design & creative", angle: "Expect strong visual storytelling — styling, photography and craft-led brand collaborations.", niches: ["Art & Design", "Fashion", "Photography"] };
+    return { kind: "design & creative", angle: "Expect strong visual storytelling: styling, photography and craft-led brand collaborations.", niches: ["Art & Design", "Fashion", "Photography"] };
   if (/law|nalsar/.test(n))
     return { kind: "law", angle: "Sharp commentary and explainer formats; ideal for brands that want credible, articulate voices.", niches: ["Finance", "Lifestyle", "Student / Campus"] };
   if (/commerce|srcc|hr college|bmcc|podar|narsee/.test(n))
-    return { kind: "commerce & economics", angle: "Fest-driven, highly social student body — great for food, fashion and campus activations.", niches: ["Fashion", "Food", "Student / Campus"] };
+    return { kind: "commerce & economics", angle: "Fest-driven, highly social student body, great for food, fashion and campus activations.", niches: ["Fashion", "Food", "Student / Campus"] };
   if (/women|lady|miranda|sophia|mount carmel|wcc|st\. francis/.test(n))
     return { kind: "women's college", angle: "Beauty, fashion and wellness creators with highly engaged, mostly 18–24 female audiences.", niches: ["Beauty", "Fashion", "Lifestyle"] };
   if (/university/.test(n))
-    return { kind: "multi-disciplinary university", angle: "A broad mix of streams means a broad mix of creators — from comedy and dance to food and fitness.", niches: ["Comedy", "Dance", "Food"] };
+    return { kind: "multi-disciplinary university", angle: "A broad mix of streams means a broad mix of creators, from comedy and dance to food and fitness.", niches: ["Comedy", "Dance", "Food"] };
   return { kind: "arts, science & commerce", angle: "A classic metro college crowd: cultural fests, dance crews, music and everyday campus life.", niches: ["Music", "Dance", "Student / Campus"] };
 }
 

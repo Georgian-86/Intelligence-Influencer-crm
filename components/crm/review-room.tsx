@@ -59,7 +59,7 @@ export function ReviewRoom({ items: initial, brand, now, initialId, me = "You", 
     start(async () => {
       const res = await reviewDeliverable(cur.deliverable_id, decision, draft.trim() || undefined);
       if (!res.ok) { toast(res.error ?? "Couldn't save", { tone: "error" }); return; }
-      patch({ status: decision === "approve" ? "approved" : "changes_requested", comments: [...cur.comments, add(draft.trim() || "Approved — good to post.")] });
+      patch({ status: decision === "approve" ? "approved" : "changes_requested", comments: [...cur.comments, add(draft.trim() || "Approved, good to post.")] });
       setDraft("");
       toast(decision === "approve" ? `Approved ${cur.kind} v${cur.versions.length} from ${cur.name.split(" ")[0]}` : `Changes requested from ${cur.name.split(" ")[0]}`);
     });
@@ -78,7 +78,7 @@ export function ReviewRoom({ items: initial, brand, now, initialId, me = "You", 
             <li key={i.deliverable_id} className="shrink-0">
               <button onClick={() => setSel(i.deliverable_id)} aria-current={i.deliverable_id === sel}
                 className={clsx("flex w-60 items-center gap-2.5 rounded-[12px] p-2 text-left transition-colors lg:w-full", i.deliverable_id === sel ? "bg-cobalt-50" : "hover:bg-canvas")}>
-                <span className="h-12 w-9 shrink-0 rounded-[7px]" style={{ background: `linear-gradient(160deg, hsl(${i.hue} 85% 78%), hsl(${(i.hue + 50) % 360} 70% 52%) 60%, hsl(${(i.hue + 90) % 360} 60% 28%))` }} aria-hidden />
+                <span className="h-12 w-9 shrink-0 rounded-[7px]" style={{ background: `hsl(${i.hue} 22% 34%)` }} aria-hidden />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-[13px] font-semibold">{i.name}</span>
                   <span className="block text-[11.5px] text-mute">{i.kind} · v{i.versions.length} · {dueLabel(i.due, now)}</span>
@@ -103,12 +103,10 @@ export function ReviewRoom({ items: initial, brand, now, initialId, me = "You", 
           </div>
         </div>
         <div className="relative grid flex-1 place-items-center overflow-hidden p-5">
-          <div className="pointer-events-none absolute inset-0 opacity-50" style={{ background: `radial-gradient(50% 60% at 50% 40%, hsl(${cur.hue} 80% 50% / .35), transparent)` }} aria-hidden />
           <AnimatePresence mode="wait">
             <motion.div key={`${sel}-${ver}`} initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }}
               className="relative aspect-[9/16] h-full max-h-[520px] min-h-[320px] overflow-hidden rounded-[20px] shadow-lg"
-              style={{ background: `linear-gradient(165deg, hsl(${(cur.hue + ver * 18) % 360} 85% 74%), hsl(${(cur.hue + 50 + ver * 18) % 360} 70% 50%) 58%, hsl(${(cur.hue + 90) % 360} 60% 24%))` }}>
-              <div className="absolute inset-0 bg-[radial-gradient(60%_40%_at_30%_22%,rgb(255_255_255/.4),transparent)]" />
+              style={{ background: `hsl(${cur.hue} 14% 20%)` }}>
               {v.url && v.media === "video" && <video key={v.url} src={v.url} controls playsInline preload="metadata" className="absolute inset-0 z-10 h-full w-full bg-black object-contain" />}
               {v.url && v.media === "image" && <img src={v.url} alt={`Draft v${v.v} from ${cur.name}`} className="absolute inset-0 z-10 h-full w-full bg-black object-contain" />}
               {v.url && v.media === "link" && (

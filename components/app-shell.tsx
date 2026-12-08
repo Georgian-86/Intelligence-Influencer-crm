@@ -41,13 +41,19 @@ export function AppShell({
   const isActive = (href: string) => (href === nav[0]?.href ? path === href : path === href || path.startsWith(href + "/"));
   const groups = nav.reduce<Record<string, NavItem[]>>((acc, n) => ((acc[n.group ?? ""] ??= []).push(n), acc), {});
   const name = userName ?? email?.split("@")[0] ?? "You";
+  const current = nav.find((n) => isActive(n.href))?.label;
 
   return (
-    <div className="min-h-dvh bg-canvas lg:grid lg:grid-cols-[256px_1fr]">
+    <div className="min-h-dvh bg-canvas">
       {/* Sidebar */}
-      <aside className="sticky top-0 hidden h-dvh flex-col border-r border-line bg-surface/70 backdrop-blur-xl lg:flex">
-        <div className="px-5 pt-5 pb-4"><Logo href={nav[0]?.href ?? "/"} /></div>
-        <div className="mx-3 mb-3 flex items-center gap-3 rounded-[14px] border border-line bg-canvas/70 px-3 py-2.5">
+      {/* Fixed for the full viewport height: page content scrolls beside it, never under it.
+          768–1023px shows an icon rail; 1024px+ shows the full sidebar. */}
+      <aside className="fixed inset-y-0 left-0 z-40 hidden w-[72px] flex-col border-r border-line bg-surface md:flex lg:w-[256px]">
+        <div className="flex h-14 shrink-0 items-center justify-center border-b border-line lg:justify-start lg:px-5">
+          <span className="lg:hidden"><Logo href={nav[0]?.href ?? "/"} compact /></span>
+          <span className="hidden lg:block"><Logo href={nav[0]?.href ?? "/"} /></span>
+        </div>
+        <div className="mx-3 mb-3 mt-3 hidden items-center gap-3 rounded-[12px] border border-line bg-canvas px-3 py-2.5 lg:flex">
           <span className={clsx("grid h-8 w-8 place-items-center rounded-[10px] text-[12px] font-bold text-white", accent === "flame" ? "bg-flame text-night" : "bg-cobalt")}>
             {orgName.slice(0, 1)}
           </span>
@@ -56,27 +62,27 @@ export function AppShell({
             <div className="text-[11px] font-medium uppercase tracking-[0.12em] text-mute">{area}</div>
           </div>
         </div>
-        <button onClick={() => setCmd(true)} className="mx-3 mb-2 flex h-9 items-center gap-2 rounded-[10px] border border-line bg-surface px-3 text-[13px] text-faint shadow-xs transition hover:border-line-2">
+        <button onClick={() => setCmd(true)} className="mx-3 mb-2 hidden h-9 items-center gap-2 rounded-[10px] border border-line bg-surface px-3 text-[13px] text-faint transition hover:border-line-2 lg:flex">
           <Icons.Search className="h-4 w-4" /> Search or jump to…
           <kbd className="ml-auto rounded-md border border-line bg-canvas px-1.5 text-[10px] font-semibold text-mute">⌘K</kbd>
         </button>
-        <nav className="flex-1 overflow-y-auto px-3 pb-4" aria-label={`${area} navigation`}>
+        <nav className="flex-1 overflow-y-auto px-3 pb-4 pt-1 lg:pt-0" aria-label={`${area} navigation`}>
           {Object.entries(groups).map(([g, items]) => (
             <div key={g} className="mt-3">
-              {g && <div className="px-3 pb-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-faint">{g}</div>}
+              {g && <div className="hidden px-3 pb-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-faint lg:block">{g}</div>}
               <ul className="space-y-0.5">
                 {items.map((n) => {
                   const I = (n.icon && (Icons[n.icon] as Icons.LucideIcon)) || Icons.Circle;
                   const on = isActive(n.href);
                   return (
                     <li key={n.href}>
-                      <Link href={n.href} aria-current={on ? "page" : undefined}
-                        className={clsx("group relative flex h-9 items-center gap-2.5 rounded-[10px] px-3 text-[14px] font-medium transition-colors duration-150",
+                      <Link href={n.href} aria-current={on ? "page" : undefined} title={n.label}
+                        className={clsx("group relative flex h-10 items-center justify-center gap-2.5 rounded-[10px] text-[14px] font-medium transition-colors duration-150 lg:h-9 lg:justify-start lg:px-3",
                           on ? "bg-cobalt-50 text-cobalt-700" : "text-ink-2 hover:bg-canvas-2/70 hover:text-ink")}>
                         {on && <span className="absolute left-0 top-1/2 h-5 w-[3px] -translate-y-1/2 rounded-r-full bg-cobalt" />}
                         <I className={clsx("h-[18px] w-[18px]", on ? "text-cobalt" : "text-mute group-hover:text-ink-2")} strokeWidth={1.8} />
-                        {n.label}
-                        {n.badge != null && <span className={clsx("ml-auto rounded-full px-1.5 text-[11px] font-semibold tabular-nums", on ? "bg-cobalt text-white" : "bg-canvas-2 text-ink-2")}>{n.badge}</span>}
+                        <span className="hidden lg:inline">{n.label}</span>
+                        {n.badge != null && <span className={clsx("absolute right-1.5 top-1 rounded-full px-1 text-[10px] font-semibold tabular-nums lg:static lg:ml-auto lg:px-1.5 lg:text-[11px]", on ? "bg-cobalt text-white" : "bg-canvas-2 text-ink-2")}>{n.badge}</span>}
                       </Link>
                     </li>
                   );
@@ -87,7 +93,7 @@ export function AppShell({
         </nav>
         <div className="border-t border-line p-3">
           {switchLinks && switchLinks.length > 0 && (
-            <div className="mb-2 space-y-0.5">
+            <div className="mb-2 hidden space-y-0.5 lg:block">
               {switchLinks.map((s) => (
                 <Link key={s.href} href={s.href} className="flex h-8 items-center gap-2 rounded-[10px] px-3 text-[13px] text-mute hover:bg-canvas-2/70 hover:text-ink">
                   <Icons.ArrowLeftRight className="h-3.5 w-3.5" /> {s.label}
@@ -95,14 +101,14 @@ export function AppShell({
               ))}
             </div>
           )}
-          <div className="flex items-center gap-2.5 rounded-[12px] px-2 py-1.5">
+          <div className="flex items-center justify-center gap-2.5 rounded-[12px] py-1.5 lg:justify-start lg:px-2">
             <Avatar name={name} hue={228} size={32} />
-            <div className="min-w-0 flex-1 leading-tight">
+            <div className="hidden min-w-0 flex-1 leading-tight lg:block">
               <div className="truncate text-[13px] font-semibold capitalize">{name}</div>
               <div className="truncate text-[11.5px] text-mute">{email}</div>
             </div>
             {signOutAction && (
-              <form action={signOutAction}>
+              <form action={signOutAction} className="hidden lg:block">
                 <button className="grid h-8 w-8 place-items-center rounded-full text-mute hover:bg-canvas-2 hover:text-ink" aria-label="Sign out"><Icons.LogOut className="h-4 w-4" /></button>
               </form>
             )}
@@ -111,13 +117,12 @@ export function AppShell({
       </aside>
 
       {/* Main column */}
-      <div className="min-w-0">
-        <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-line bg-canvas/80 px-4 backdrop-blur-xl sm:px-6 lg:px-8">
-          <div className="lg:hidden"><Logo href={nav[0]?.href ?? "/"} compact /></div>
-          <div className="hidden text-[13px] text-mute lg:block">
+      <div className="min-w-0 md:pl-[72px] lg:pl-[256px]">
+        <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-line bg-canvas/95 px-4 backdrop-blur sm:px-6 lg:px-8">
+          <div className="md:hidden"><Logo href={nav[0]?.href ?? "/"} compact /></div>
+          <div className="hidden text-[13px] text-mute md:block">
             <span className="font-medium text-ink-2">{area}</span>
-            <span className="mx-2 text-faint">/</span>
-            <span>{nav.find((n) => isActive(n.href))?.label ?? ""}</span>
+            {current && <><span className="mx-2 text-faint">/</span><span>{current}</span></>}
           </div>
           <div className="ml-auto flex items-center gap-1.5">
             <button onClick={() => setCmd(true)} className="grid h-9 w-9 place-items-center rounded-full text-ink-2 hover:bg-canvas-2 lg:hidden" aria-label="Search"><Icons.Search className="h-[18px] w-[18px]" /></button>
@@ -125,15 +130,16 @@ export function AppShell({
               <Icons.Bell className="h-[18px] w-[18px]" />
               <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-flame ring-2 ring-canvas" />
             </button>
-            <span className="lg:hidden"><Avatar name={name} size={30} /></span>
+            <span className="md:hidden"><Avatar name={name} size={30} /></span>
           </div>
         </header>
-        <main id="main" className="mx-auto w-full max-w-[1400px] px-4 pb-28 pt-6 sm:px-6 lg:px-8 lg:pb-12">
+        <main id="main" className="mx-auto w-full max-w-[1400px] px-4 pb-28 pt-6 sm:px-6 md:pb-12 lg:px-8">
           {/* Preview deployments have no database keys and fall back to sample data. Say so, so nobody
               mistakes it for the live workspace (signups made here are never saved). */}
           {isDemo() && (
-            <div role="status" className="mb-5 rounded-[14px] border border-warn/30 bg-warn-bg px-4 py-2.5 text-[13px] font-medium text-warn">
-              Sample data only. This copy isn&apos;t connected to the live database, so nothing here is real and nothing you do is saved.
+            <div role="status" className="mb-5 flex items-center gap-2 rounded-[10px] border border-warn/30 bg-warn-bg px-3 py-2 text-[12.5px] font-medium text-warn">
+              <Icons.Info className="h-3.5 w-3.5 shrink-0" />
+              <span><span className="sm:hidden">Sample data. Nothing you do here is saved.</span><span className="hidden sm:inline">Sample data only. This copy isn&apos;t connected to the live database, so nothing you do here is saved.</span></span>
             </div>
           )}
           {children}
@@ -141,7 +147,7 @@ export function AppShell({
       </div>
 
       {/* Mobile bottom tabs */}
-      <nav className="fixed inset-x-3 bottom-3 z-40 flex justify-around rounded-[22px] border border-line bg-surface/90 px-1 py-1.5 shadow-lg backdrop-blur-xl lg:hidden" aria-label="Primary">
+      <nav className="fixed inset-x-0 bottom-0 z-40 flex justify-around border-t border-line bg-surface px-1 pb-[max(6px,env(safe-area-inset-bottom))] pt-1.5 md:hidden" aria-label="Primary">
         {nav.slice(0, 5).map((n) => {
           const I = (n.icon && (Icons[n.icon] as Icons.LucideIcon)) || Icons.Circle;
           const on = isActive(n.href);

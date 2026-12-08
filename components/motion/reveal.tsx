@@ -1,5 +1,7 @@
 "use client";
 
+import { clsx } from "clsx";
+
 import { motion, useInView, useReducedMotion, animate } from "motion/react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
@@ -52,18 +54,11 @@ export function StaggerItem({ children, className }: { children: ReactNode; clas
 }
 
 /** Animated number that counts up when scrolled into view. */
+/** Formatted number. Shown at its real value on first paint: counting up from 0 made numbers read as 0 in
+ *  screenshots, on slow devices and for anyone who scrolled quickly. */
 export function CountUp({ to, decimals = 0, suffix = "", prefix = "", className }: {
   to: number; decimals?: number; suffix?: string; prefix?: string; className?: string;
 }) {
-  const ref = useRef<HTMLSpanElement>(null);
-  const inView = useInView(ref, { once: true });
-  const reduce = useReducedMotion();
-  const [val, setVal] = useState(reduce ? to : 0);
-  useEffect(() => {
-    if (!inView || reduce) return;
-    const c = animate(0, to, { duration: 0.9, ease: EASE, onUpdate: (v) => setVal(v) });
-    return () => c.stop();
-  }, [inView, reduce, to]);
-  const text = val.toLocaleString("en-IN", { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
-  return <span ref={ref} className={className}>{prefix}{text}{suffix}</span>;
+  const text = to.toLocaleString("en-IN", { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+  return <span className={clsx("tabular-nums", className)}>{prefix}{text}{suffix}</span>;
 }

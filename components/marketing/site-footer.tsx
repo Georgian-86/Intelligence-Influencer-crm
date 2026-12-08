@@ -22,7 +22,7 @@ export function SiteFooter({ joinHref = "/join" }: { joinHref?: string }) {
             <Logo tone="light" />
             <p className="mt-5 text-[15px] leading-relaxed text-white/70">
               The campus-first talent network by Vigor Launchpad, a youth and college marketing agency from Mumbai.
-              Creators, college creators and event talent — matched to live brand campaigns.
+              Creators, college creators and event talent, matched to live brand campaigns.
             </p>
             <div className="mt-6 flex flex-wrap gap-2">
               <Link href={joinHref} className="btn bg-white text-night hover:bg-ice">Join free</Link>

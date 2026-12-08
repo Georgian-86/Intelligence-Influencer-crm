@@ -44,7 +44,7 @@ export function Logo({
     <Link
       href={href}
       className={clsx("group inline-flex items-center gap-2.5", tone === "light" ? "text-white" : "text-ink", className)}
-      aria-label="Vigor Talent Network — home"
+      aria-label="Vigor Talent Network home"
     >
       <LogoMark tone={tone === "light" ? "light" : "color"} className="h-9 w-9 shrink-0 transition-transform duration-500 ease-out-expo group-hover:-translate-y-0.5 group-hover:rotate-[-4deg]" />
       {!compact && (
