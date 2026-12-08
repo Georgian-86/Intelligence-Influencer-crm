@@ -16,6 +16,9 @@ import { imgSrc } from "@/components/ui";
 import { matchScore } from "@/components/crm/match-score";
 import type { BrandDecision, BriefCriteriaVM, CampaignVM, DeliverableRow, EnquiryVM, Health, PipelineCard, PipelineStage, TalentRow } from "@/components/crm/types";
 import { liveDeliverables, liveReport, liveSubmissions } from "./execution";
+import { audienceFor } from "@/lib/audience/load";
+import { demoAudienceView } from "@/lib/demo/audience";
+import type { AudienceView } from "@/lib/audience/model";
 
 export const crmNow = () => (isDemo() ? DEMO_NOW : Date.now());
 
@@ -64,7 +67,7 @@ export const listOpenBriefs = cache(async (orgId: string): Promise<BriefCriteria
 export type TalentDetail = {
   row: TalentRow; bio: string | null; languages: string[]; skills: string[]; gender: string | null; status: string; reliability: number | null;
   rateDay: number | null; following: number | null; posts: number | null; igId: string | null; igUrl: string | null; lastFetched: string | null;
-  audience: { age_18_24: number; female: number; top_cities: { city: string; pct: number }[] } | null;
+  audience: AudienceView | null;
   content: { id: string; type: string; likes: number | null; comments: number | null; views: number | null; hue: number; thumb: string | null; url: string | null; caption: string | null }[];
   history: { id: string; brief: string; briefId: string; campaign: string; stage: string; agreed: number | null; quoted: number | null; at: string }[];
   notes: { id: string; body: string; author: string; at: string }[];
@@ -83,7 +86,7 @@ export async function getTalentDetail(id: string, orgId: string): Promise<Talent
     return {
       row: demoRow(c), bio: c.bio, languages: c.languages, skills: c.skills, gender: c.gender, status: c.status, reliability: c.reliability_score,
       rateDay: c.rate_full_day, following: c.following, posts: c.posts_count, igId: null, igUrl: `https://instagram.com/${c.handle}`, lastFetched: c.last_fetched_at,
-      audience: c.audience,
+      audience: c.is_influencer ? demoAudienceView(c) : null,
       content: c.posts.map((p) => ({ id: p.id, type: p.type, likes: p.likes, comments: p.comments, views: p.views, hue: p.hue, thumb: null, url: null, caption: p.caption })),
       history, notes: notesFor(c),
       contact: history.length ? { email: c.email, phone: c.phone, whatsapp: c.phone } : null,
@@ -98,8 +101,9 @@ export async function getTalentDetail(id: string, orgId: string): Promise<Talent
     supabase.from("notes").select("id, body, created_at, profiles(full_name, email)").eq("talent_id", id).eq("org_id", orgId).order("created_at", { ascending: false }),
     supabase.from("intents").select("id, stage, quoted_rate, agreed_rate, updated_at, briefs(id, title, campaigns(name))").eq("talent_id", id).eq("org_id", orgId).order("updated_at", { ascending: false }),
   ]);
-  const { data: posts } = ig ? await supabase.from("social_posts").select("*").eq("account_id", ig.id).order("posted_at", { ascending: false }).limit(9) : { data: [] };
+  const { data: posts } = ig ? await supabase.from("social_posts").select("*").eq("account_id", ig.id).order("posted_at", { ascending: false }).limit(12) : { data: [] };
   const hue = hashHue(t.id);
+  const audience = ig ? await audienceFor(t, ig, (posts ?? []).map((p) => p.caption ?? "")) : null;
   return {
     row: {
       id: t.id, name: t.display_name, handle: ig?.handle ?? null, photo: ig?.profile_pic_url ? imgSrc(ig.profile_pic_url) : t.photo_url, hue, city: t.city, college: null,
@@ -109,8 +113,8 @@ export async function getTalentDetail(id: string, orgId: string): Promise<Talent
     },
     bio: t.bio ?? ig?.biography ?? null, languages: t.languages ?? [], skills: t.skills ?? [], gender: t.gender, status: t.status, reliability: t.reliability_score,
     rateDay: t.rate_full_day, following: ig?.following ?? null, posts: ig?.posts_count ?? null, igId: ig?.id ?? null, igUrl: ig?.url ?? (ig ? `https://instagram.com/${ig.handle}` : null), lastFetched: ig?.last_fetched_at ?? null,
-    audience: null,
-    content: (posts ?? []).map((p, k) => ({ id: p.id, type: p.post_type ?? "post", likes: p.likes, comments: p.comments, views: p.views, hue: (hue + k * 23) % 360, thumb: p.thumbnail_url ? imgSrc(p.thumbnail_url) : null, url: p.url, caption: p.caption })),
+    audience,
+    content: (posts ?? []).slice(0, 9).map((p, k) => ({ id: p.id, type: p.post_type ?? "post", likes: p.likes, comments: p.comments, views: p.views, hue: (hue + k * 23) % 360, thumb: p.thumbnail_url ? imgSrc(p.thumbnail_url) : null, url: p.url, caption: p.caption })),
     history: (intents ?? []).map((i) => {
       const b = i.briefs as unknown as { id: string; title: string; campaigns: { name: string } | null } | null;
       return { id: i.id, brief: b?.title ?? "", briefId: b?.id ?? "", campaign: b?.campaigns?.name ?? "", stage: i.stage, agreed: i.agreed_rate, quoted: i.quoted_rate, at: i.updated_at };

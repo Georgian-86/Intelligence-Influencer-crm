@@ -6,6 +6,7 @@ import { clsx } from "clsx";
 import { BadgeCheck, Check, ChevronLeft, ChevronRight, GraduationCap, Lock, MapPin, MessageCircleQuestion, Send, Sparkles, Undo2, X } from "lucide-react";
 import { Avatar, MediaTile, km } from "@/components/kit";
 import type { BrandCreator } from "@/lib/demo/portal";
+import { SourceBadge } from "@/components/audience/audience-panel";
 import { sendShortlistDecisions } from "@/app/brand/actions";
 
 type Decision = { d: "approve" | "pass" | "question"; q?: string };
@@ -279,10 +280,18 @@ function SwipeCard({ c, dir, decision, deliverable, onSwipe, asking, setAsking, 
             {c.reliability != null && <div className="text-right text-[12px] text-mute">Reliability<div className="font-display text-[18px] font-bold text-ink tabular-nums">{c.reliability}<span className="text-[12px] text-faint">/100</span></div></div>}
           </div>
           <div className="mt-5 border-t border-line pt-4">
-            <div className="mb-2 text-[12.5px] font-medium text-ink-2">{c.female != null ? "Audience" : "Niches"}</div>
+            <div className="mb-2 flex items-center justify-between gap-2 text-[12.5px] font-medium text-ink-2">
+              <span>{c.female != null ? "Audience" : "Niches"}</span>
+              {c.audience && <SourceBadge view={c.audience} className="!px-2 !py-0.5 !text-[11px]" />}
+            </div>
             {c.female != null && <>
               <div className="flex h-2 overflow-hidden rounded-full bg-canvas-2" aria-hidden><span className="bg-cobalt" style={{ width: `${c.female}%` }} /></div>
-              <div className="mt-1.5 flex justify-between text-[12px] tabular-nums text-mute"><span>{c.female}% women</span><span>{100 - c.female}% men</span></div>
+              <div className="mt-1.5 flex justify-between text-[12px] tabular-nums text-mute">
+                <span>{c.female}% women{c.audience && c.audience.genderMargin > 0 && ` ±${c.audience.genderMargin}`}</span><span>{100 - c.female}% men</span>
+              </div>
+              {c.audience && c.audience.cities.length > 0 && (
+                <div className="mt-1.5 text-[12px] text-mute">Top cities: {c.audience.cities.slice(0, 3).map((x) => `${x.name} ${x.pct}%`).join(" · ")}</div>
+              )}
             </>}
             <div className="mt-3 flex flex-wrap gap-1.5">{c.categories.map((k) => <span key={k} className="chip">{k}</span>)}</div>
           </div>

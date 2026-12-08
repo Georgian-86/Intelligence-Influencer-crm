@@ -1,16 +1,18 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { BadgeCheck, GraduationCap, Lock, MapPin, ShieldCheck, SlidersHorizontal } from "lucide-react";
+import { GraduationCap, MapPin, ShieldCheck, SlidersHorizontal } from "lucide-react";
 import { InstagramIcon } from "@/components/brand/icons";
 import { MediaTile, km } from "@/components/kit";
 import { Photo } from "@/components/onboarding/preview-card";
 import { StatsSync } from "@/components/creator/stats-sync";
+import { AudiencePanel } from "@/components/audience/audience-panel";
+import { InstagramConnect } from "@/components/creator/instagram-connect";
 import { AboutSection, ContactSection, PortfolioSection, RatesSection, ShareLink } from "@/components/creator/profile-sections";
 import { SITE } from "@/lib/site";
 import { getCreator } from "../_lib/data";
 import { profileStrength, shortCollege } from "../_lib/score";
 
-export default async function Profile({ searchParams }: { searchParams: Promise<{ saved?: string }> }) {
+export default async function Profile({ searchParams }: { searchParams: Promise<{ saved?: string; ig?: string }> }) {
   const sp = await searchParams;
   const c = await getCreator();
   if (!c) redirect("/onboarding");
@@ -91,27 +93,13 @@ export default async function Profile({ searchParams }: { searchParams: Promise<
 
         <div className="space-y-6">
           <section id="audience" className="card scroll-mt-24 overflow-hidden p-5 sm:p-6" aria-labelledby="aud-h">
-            <div className="flex items-center justify-between gap-2">
-              <h2 id="aud-h" className="font-display text-[18px] font-semibold tracking-[-0.02em]">Audience</h2>
-              {c.verifiedInsights && <span className="inline-flex items-center gap-1 rounded-full bg-ok-bg px-2.5 py-1 text-[12px] font-semibold text-ok"><BadgeCheck className="h-3.5 w-3.5" /> Verified insights</span>}
-            </div>
-            {c.verifiedInsights && c.audience ? (
-              <AudienceBars a={c.audience} />
+            <h2 id="aud-h" className="font-display text-[18px] font-semibold tracking-[-0.02em]">Audience</h2>
+            {c.audience ? (
+              <div className="mt-4"><AudiencePanel view={c.audience} /></div>
             ) : (
-              <div className="relative mt-4">
-                <div aria-hidden className="pointer-events-none select-none opacity-40 blur-[3px]">
-                  <AudienceBars a={c.audience ?? { age_18_24: 62, female: 58, top_cities: [{ city: "Mumbai", pct: 41 }, { city: "Pune", pct: 12 }, { city: "Delhi", pct: 7 }] }} />
-                </div>
-                <div className="absolute inset-0 grid place-items-center">
-                  <div className="mx-2 rounded-[18px] border border-line bg-surface/95 p-4 text-center shadow-md">
-                    <span className="mx-auto grid h-10 w-10 place-items-center rounded-full bg-cobalt-50 text-cobalt"><Lock className="h-4.5 w-4.5" /></span>
-                    <div className="mt-2 text-[14.5px] font-semibold">Connect Instagram for verified insights</div>
-                    <p className="mt-1 text-[12.5px] text-mute">Age, gender and city split. Verified creators rank higher in matching.</p>
-                    <button type="button" disabled className="btn-primary btn-sm mt-3" title="Instagram Login ships in v2.3">Coming soon</button>
-                  </div>
-                </div>
-              </div>
+              <p className="mt-3 text-[13px] text-mute">Your audience appears after your Instagram is linked.</p>
             )}
+            <InstagramConnect c={c} notice={sp.ig} />
           </section>
           <RatesSection init={{ ratePerPost: c.ratePerPost, rateFullDay: c.rateFullDay, rateNotes: c.rateNotes }} />
           <ContactSection init={{ whatsapp: c.whatsapp, email: c.email }} />
@@ -124,16 +112,3 @@ export default async function Profile({ searchParams }: { searchParams: Promise<
   );
 }
 
-function AudienceBars({ a }: { a: { age_18_24: number; female: number; top_cities: { city: string; pct: number }[] } }) {
-  const rows = [{ k: "Age 18–24", v: a.age_18_24 }, { k: "Women", v: a.female }, ...a.top_cities.map((c) => ({ k: c.city, v: c.pct }))];
-  return (
-    <ul className="mt-4 space-y-3">
-      {rows.map((r) => (
-        <li key={r.k}>
-          <div className="flex justify-between text-[13px]"><span className="text-ink-2">{r.k}</span><span className="font-semibold tabular-nums">{r.v}%</span></div>
-          <div className="mt-1 h-2 overflow-hidden rounded-full bg-canvas-2"><div className="h-full w-full origin-left rounded-full bg-cobalt" style={{ transform: `scaleX(${r.v / 100})` }} /></div>
-        </li>
-      ))}
-    </ul>
-  );
-}

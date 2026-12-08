@@ -5,7 +5,7 @@ import { Avatar, MediaTile, Panel, Sparkline, km } from "@/components/kit";
 import { InstagramIcon, WhatsAppIcon } from "@/components/brand/icons";
 import { NotesPanel } from "@/components/crm/notes-panel";
 import { RankBadge, StagePill } from "@/components/crm/ui";
-import { BarList } from "@/components/crm/charts";
+import { AudiencePanel } from "@/components/audience/audience-panel";
 import { ago, shortDate } from "@/components/crm/format";
 import { can, requireAgency } from "@/lib/session";
 import { isDemo } from "@/lib/demo";
@@ -115,16 +115,8 @@ export default async function Creator360({ params }: { params: Promise<{ id: str
                 </div>
               )}
             </Panel>
-            <Panel title="Audience" subtitle={r.verified ? "From creator-authorised Instagram insights" : "Estimated from public data"}>
-              {t.audience ? (
-                <div className="space-y-4">
-                  <div className="grid grid-cols-2 gap-2">
-                    <div className="rounded-[12px] bg-canvas px-3 py-2.5"><div className="text-[11.5px] text-mute">Aged 18–24</div><div className="font-display text-[20px] font-semibold tabular-nums">{t.audience.age_18_24}%</div></div>
-                    <div className="rounded-[12px] bg-canvas px-3 py-2.5"><div className="text-[11.5px] text-mute">Women</div><div className="font-display text-[20px] font-semibold tabular-nums">{t.audience.female}%</div></div>
-                  </div>
-                  <BarList items={t.audience.top_cities.map((c) => ({ label: c.city, value: c.pct }))} format={(n) => `${n}%`} />
-                </div>
-              ) : <p className="text-[13px] text-mute">Audience splits unlock when the creator connects Instagram insights.</p>}
+            <Panel title="Audience" subtitle={t.audience?.source === "instagram_insights" ? "From creator-authorised Instagram insights" : "Estimated until the creator connects Instagram"}>
+              {t.audience ? <AudiencePanel view={t.audience} /> : <p className="text-[13px] text-mute">Audience appears once an Instagram account is linked.</p>}
             </Panel>
           </div>
 
