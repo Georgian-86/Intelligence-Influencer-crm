@@ -1,17 +1,18 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { GraduationCap, Lock, MapPin, ShieldCheck, SlidersHorizontal } from "lucide-react";
+import { GraduationCap, MapPin, ShieldCheck, SlidersHorizontal } from "lucide-react";
 import { InstagramIcon } from "@/components/brand/icons";
 import { MediaTile, km } from "@/components/kit";
 import { Photo } from "@/components/onboarding/preview-card";
 import { StatsSync } from "@/components/creator/stats-sync";
 import { AudiencePanel } from "@/components/audience/audience-panel";
+import { InstagramConnect } from "@/components/creator/instagram-connect";
 import { AboutSection, ContactSection, PortfolioSection, RatesSection, ShareLink } from "@/components/creator/profile-sections";
 import { SITE } from "@/lib/site";
 import { getCreator } from "../_lib/data";
 import { profileStrength, shortCollege } from "../_lib/score";
 
-export default async function Profile({ searchParams }: { searchParams: Promise<{ saved?: string }> }) {
+export default async function Profile({ searchParams }: { searchParams: Promise<{ saved?: string; ig?: string }> }) {
   const sp = await searchParams;
   const c = await getCreator();
   if (!c) redirect("/onboarding");
@@ -98,16 +99,7 @@ export default async function Profile({ searchParams }: { searchParams: Promise<
             ) : (
               <p className="mt-3 text-[13px] text-mute">Your audience appears after your Instagram is linked.</p>
             )}
-            {!c.verifiedInsights && (
-              <div className="mt-4 flex items-start gap-3 rounded-[14px] bg-cobalt-50 p-3.5">
-                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-surface text-cobalt"><Lock className="h-4 w-4" /></span>
-                <div className="min-w-0">
-                  <div className="text-[13.5px] font-semibold">Swap estimates for verified numbers</div>
-                  <p className="mt-0.5 text-[12.5px] text-ink-2">Brands see an Estimated badge until you connect Instagram. Verified creators rank higher in matching.</p>
-                  <button type="button" disabled className="btn-primary btn-sm mt-2.5" title="Instagram Login ships in v2.3">Connect Instagram · soon</button>
-                </div>
-              </div>
-            )}
+            <InstagramConnect c={c} notice={sp.ig} />
           </section>
           <RatesSection init={{ ratePerPost: c.ratePerPost, rateFullDay: c.rateFullDay, rateNotes: c.rateNotes }} />
           <ContactSection init={{ whatsapp: c.whatsapp, email: c.email }} />

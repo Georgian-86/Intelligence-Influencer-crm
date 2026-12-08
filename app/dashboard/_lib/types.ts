@@ -40,6 +40,10 @@ export type CreatorVM = {
   fetchError: string | null;
   verifiedInsights: boolean;
   audience: AudienceView | null;
+  /** Instagram Login: null when not connected. */
+  igConnection: { username: string; status: "active" | "needs_reconnect"; syncedAt: string | null; error: string | null } | null;
+  /** Whether the Connect Instagram button can start a real login (or the demo one). */
+  igLoginAvailable: boolean;
   ratePerPost: number | null;
   rateFullDay: number | null;
   rateNotes: string | null;

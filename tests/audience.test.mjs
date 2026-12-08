@@ -105,3 +105,21 @@ test("one lone verified lookalike never leaks its numbers", () => {
   assert.ok(Math.abs(e.female - prior.female) < 1e-9);
   assert.equal(e.peers, 0);
 });
+
+test("Meta follower_demographics become an audience profile", async () => {
+  const { countsFrom, profileFromMeta } = await import("../lib/audience/meta.ts");
+  const res = (dim, rows) => ({ data: [{ name: "follower_demographics", total_value: { breakdowns: [{ dimension_keys: ["timeframe", dim], results: rows.map(([k, v]) => ({ dimension_values: ["THIS_MONTH", k], value: v })) }] } }] });
+  const p = profileFromMeta({
+    gender: countsFrom(res("gender", [["F", 600], ["M", 380], ["U", 20]]), "gender"),
+    age: countsFrom(res("age", [["18-24", 500], ["25-34", 300], ["45-54", 100], ["65+", 100]]), "age"),
+    city: countsFrom(res("city", [["Mumbai, Maharashtra", 400], ["Pune, Maharashtra", 100], ["Delhi, Delhi", 50]]), "city"),
+    country: countsFrom(res("country", [["IN", 950]]), "country"),
+  });
+  assert.ok(Math.abs(p.female - 600 / 980) < 1e-9);
+  assert.equal(p.age["45+"], 0.2);
+  assert.equal(p.cities[0].name, "Mumbai");
+  assert.equal(p.cities[0].share, 0.4);
+  assert.equal(p.states[0].name, "Maharashtra");
+  assert.equal(p.states[0].share, 0.5);
+  assert.equal(profileFromMeta({ gender: {}, age: {} }), null);
+});

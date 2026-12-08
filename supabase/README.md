@@ -1,13 +1,13 @@
 # Supabase setup
 
 ## Fresh project
-1. In the Supabase dashboard, open **SQL editor** and run each file in `migrations/` in order (`0001` → `0008`).
+1. In the Supabase dashboard, open **SQL editor** and run each file in `migrations/` in order (`0001` → `0009`).
 2. Run `seed.sql` to load mock data for testing. It is safe to run more than once.
 
 ## Project that already has the original tables
 Run any migrations it hasn't had yet, in order. A project that already has `0005` needs only
-`migrations/0006_execution.sql`, `migrations/0007_instagram_cache.sql` and `migrations/0008_audience.sql` (deliverables, content review, brand sharing, payouts, invoices and the
-private `deliverables` storage bucket; `0008` adds audience demographics and benchmarks), then `seed.sql`. `0006` is safe to run more than once.
+`migrations/0006_execution.sql`, `migrations/0007_instagram_cache.sql` `migrations/0008_audience.sql` and `migrations/0009_instagram_login.sql` (deliverables, content review, brand sharing, payouts, invoices and the
+private `deliverables` storage bucket; `0008` adds audience demographics and benchmarks, `0009` Instagram Login connections), then `seed.sql`. `0006` is safe to run more than once.
 
 With the Supabase CLI linked to the project, `supabase db push` applies the migrations and
 `supabase db reset` (local only) applies migrations plus `seed.sql`.
@@ -44,3 +44,21 @@ and benchmark scores (`audience_benchmarks`). Creators without insights get an e
 those who have them (`lib/audience/model.ts`). Once 10+ creators have verified insights, run
 `npm run audience:benchmark` quarterly: it scores the model (leave-one-out) and any vendor against
 verified numbers and saves the result, which sets the ± margins shown in the app.
+
+## Instagram Login (verified insights)
+
+`0009_instagram_login.sql` adds `instagram_connections`: one connected Instagram professional
+account per creator, with its token encrypted by the app. Setup:
+
+1. In the Meta App Dashboard, add the **Instagram** product and choose *API setup with Instagram login*.
+2. Under *Business login settings*, add the OAuth redirect URI `<site>/api/instagram/callback`, the
+   Deauthorize callback `<site>/api/instagram/deauthorize` and the Data deletion request URL
+   `<site>/api/instagram/data-deletion`.
+3. Request `instagram_business_basic` and `instagram_business_manage_insights`. Until Meta's app
+   review grants Advanced Access, only accounts added as testers in the dashboard can connect.
+4. Set `INSTAGRAM_APP_ID`, `INSTAGRAM_APP_SECRET`, `INSTAGRAM_TOKEN_KEY` and `CRON_SECRET` on Vercel.
+
+Creators connect from **Profile > Audience**. Their follower demographics land in
+`audience_demographics` as `instagram_insights` (Verified), and a daily job (`vercel.json`) refreshes
+tokens before their 60 days run out and re-reads the insights. Disconnecting, removing the app in
+Instagram, or a data deletion request deletes the connection and its insights.
