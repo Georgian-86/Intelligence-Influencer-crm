@@ -23,6 +23,7 @@ export default async function CrmLayout({ children }: { children: React.ReactNod
     { href: "/crm/campaigns", label: "Campaigns", icon: "Rocket", group: "Workspace" },
     { href: "/crm/briefs", label: "Briefs", icon: "FileText", group: "Workspace" },
     { href: "/crm/enquiries", label: "Enquiries", icon: "Inbox", group: "Workspace", badge: newEnquiries || undefined },
+    { href: "/crm/lists", label: "Lists", icon: "ListChecks", group: "Workspace" },
     { href: "/crm/cockpit", label: "Founder cockpit", icon: "Gauge", group: "Insights" },
   ];
   return (

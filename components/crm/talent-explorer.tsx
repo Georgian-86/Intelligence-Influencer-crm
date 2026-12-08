@@ -5,28 +5,32 @@ import { useRouter } from "next/navigation";
 import { clsx } from "clsx";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
-  ArrowDown, ArrowUp, BadgeCheck, Bookmark, Check, ChevronDown, Download, Eye, LayoutGrid, Plus, Rows3, Search, SearchX, X,
+  ArrowDown, ArrowUp, BadgeCheck, Bookmark, Check, ChevronDown, Columns3, Download, Eye, LayoutGrid, Plus, Rows3, Search, SearchX, SlidersHorizontal, X,
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { Avatar, MediaTile, Sparkline, km } from "@/components/kit";
 import { WhatsAppIcon } from "@/components/brand/icons";
 import { FOLLOWER_TIERS } from "@/lib/constants";
 import { addTalentToBrief } from "@/app/crm/actions";
+import { quickScore, rowFee } from "@/lib/insights";
+import { ScorePill } from "./profile/score";
+import { AddToList, FavouriteButton, type ListLite } from "./profile/list-controls";
 import { eligible, matchScore } from "./match-score";
 import { Kbd, RankBadge } from "./ui";
 import { toast } from "./toast";
 import type { BriefCriteriaVM, TalentRow } from "./types";
 
-type Filters = { q: string; city: string; campus: boolean; niche: string; tier: string; er: string; rank: string; verified: boolean; avail: string };
-type SortKey = "match" | "followers" | "er" | "avgViews" | "rate" | "name";
-const EMPTY: Filters = { q: "", city: "", campus: false, niche: "", tier: "", er: "", rank: "", verified: false, avail: "" };
+type Filters = { q: string; city: string; campus: boolean; niche: string; tier: string; er: string; rank: string; verified: boolean; avail: string; gender: string; lang: string; score: string; fee: string; list: string };
+type SortKey = "match" | "score" | "followers" | "er" | "avgViews" | "rate" | "name";
+const EMPTY: Filters = { q: "", city: "", campus: false, niche: "", tier: "", er: "", rank: "", verified: false, avail: "", gender: "", lang: "", score: "", fee: "", list: "" };
+const FEES: [string, string][] = [["5000", "Up to ₹5K"], ["10000", "Up to ₹10K"], ["25000", "Up to ₹25K"], ["50000", "Up to ₹50K"]];
 const RANK_ORDER = ["bronze", "silver", "gold", "platinum"];
 const AVAIL = { available: { label: "Available", dot: "bg-ok" }, busy: { label: "Busy", dot: "bg-warn" }, away: { label: "Away", dot: "bg-faint" } } as const;
 
 function parse(qs: string): { f: Filters; sort: SortKey; dir: "asc" | "desc"; view: "table" | "grid"; brief: string | null } {
   const p = new URLSearchParams(qs);
   return {
-    f: { q: p.get("q") ?? "", city: p.get("city") ?? "", campus: p.get("campus") === "1", niche: p.get("niche") ?? "", tier: p.get("tier") ?? "", er: p.get("er") ?? "", rank: p.get("rank") ?? "", verified: p.get("verified") === "1", avail: p.get("avail") ?? "" },
+    f: { q: p.get("q") ?? "", city: p.get("city") ?? "", campus: p.get("campus") === "1", niche: p.get("niche") ?? "", tier: p.get("tier") ?? "", er: p.get("er") ?? "", rank: p.get("rank") ?? "", verified: p.get("verified") === "1", avail: p.get("avail") ?? "", gender: p.get("gender") ?? "", lang: p.get("lang") ?? "", score: p.get("score") ?? "", fee: p.get("fee") ?? "", list: p.get("list") ?? "" },
     sort: (p.get("sort") as SortKey) || "match", dir: p.get("dir") === "asc" ? "asc" : "desc", view: p.get("view") === "grid" ? "grid" : "table", brief: p.get("brief"),
   };
 }
@@ -41,7 +45,8 @@ function toQuery(f: Filters) {
   return p;
 }
 
-function apply(rows: TalentRow[], f: Filters) {
+function apply(rows: TalentRow[], f: Filters, lists: ListLite[] = []) {
+  const inList = f.list ? new Set(lists.find((l) => l.id === f.list)?.ids ?? []) : null;
   const q = f.q.trim().toLowerCase().replace(/^@/, "");
   const tier = FOLLOWER_TIERS.find((t) => t.key === f.tier);
   const er = f.er ? Number(f.er) : null;
@@ -58,6 +63,11 @@ function apply(rows: TalentRow[], f: Filters) {
     }
     if (f.verified && !r.verified) return false;
     if (f.avail && r.availability !== f.avail) return false;
+    if (f.gender && r.gender !== f.gender) return false;
+    if (f.lang && !(r.languages ?? []).includes(f.lang)) return false;
+    if (f.score && quickScore(r) < Number(f.score)) return false;
+    if (f.fee) { const x = rowFee(r).fee; if (x == null || x > Number(f.fee)) return false; }
+    if (inList && !inList.has(r.id)) return false;
     return true;
   });
 }
@@ -65,10 +75,11 @@ function apply(rows: TalentRow[], f: Filters) {
 const chipLabel: Record<keyof Filters, (v: string) => string> = {
   q: (v) => `“${v}”`, city: (v) => v, campus: () => "Campus only", niche: (v) => v, tier: (v) => FOLLOWER_TIERS.find((t) => t.key === v)?.label ?? v,
   er: (v) => `ER ${v}%+`, rank: (v) => (v.endsWith("+") ? `${v.slice(0, -1)} & up` : v), verified: () => "Verified insights", avail: (v) => AVAIL[v as keyof typeof AVAIL]?.label ?? v,
+  gender: (v) => (v === "female" ? "Women" : v === "male" ? "Men" : v), lang: (v) => v, score: (v) => `Score ${v}+`, fee: (v) => FEES.find(([k]) => k === v)?.[1] ?? v, list: () => "In list",
 };
 
-export function TalentExplorer({ rows, briefs, initialQuery, savedViews, canExport, canManage }: {
-  rows: TalentRow[]; briefs: BriefCriteriaVM[]; initialQuery: string; savedViews: { id: string; name: string; query: string }[]; canExport: boolean; canManage: boolean;
+export function TalentExplorer({ rows, briefs, initialQuery, savedViews, canExport, canManage, lists = [] }: {
+  rows: TalentRow[]; briefs: BriefCriteriaVM[]; initialQuery: string; savedViews: { id: string; name: string; query: string }[]; canExport: boolean; canManage: boolean; lists?: ListLite[];
 }) {
   const router = useRouter();
   const reduce = useReducedMotion();
@@ -83,21 +94,25 @@ export function TalentExplorer({ rows, briefs, initialQuery, savedViews, canExpo
   const [custom, setCustom] = useState<{ id: string; name: string; query: string }[]>([]);
   const [bulkBrief, setBulkBrief] = useState<string>(briefs[0]?.id ?? "");
   const [pending, start] = useTransition();
+  const [more, setMore] = useState(() => !!(init.f.gender || init.f.lang || init.f.score || init.f.fee || init.f.list));
   const searchRef = useRef<HTMLInputElement>(null);
   const hoverTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const brief = briefs.find((b) => b.id === briefId) ?? null;
   const cities = useMemo(() => Array.from(new Set(rows.map((r) => r.city).filter(Boolean) as string[])).sort(), [rows]);
   const niches = useMemo(() => Array.from(new Set(rows.flatMap((r) => r.categories))).sort(), [rows]);
+  const langs = useMemo(() => Array.from(new Set(rows.flatMap((r) => r.languages ?? []))).sort(), [rows]);
+  const scores = useMemo(() => new Map(rows.map((r) => [r.id, quickScore(r)])), [rows]);
+  const fav = useMemo(() => new Set(lists.find((l) => l.favourites)?.ids ?? []), [lists]);
 
   const scored = useMemo(() => rows.map((r) => ({ r, m: matchScore(brief, r) })), [rows, brief]);
   const list = useMemo(() => {
-    const ok = new Set(apply(rows, f).map((r) => r.id));
-    const val = (x: { r: TalentRow; m: number }) => (sort.key === "match" ? x.m : sort.key === "name" ? 0 : (x.r[sort.key] ?? -1));
+    const ok = new Set(apply(rows, f, lists).map((r) => r.id));
+    const val = (x: { r: TalentRow; m: number }) => (sort.key === "match" ? x.m : sort.key === "score" ? scores.get(x.r.id) ?? 0 : sort.key === "name" ? 0 : (x.r[sort.key] ?? -1));
     const out = scored.filter((x) => ok.has(x.r.id));
     out.sort((a, b) => (sort.key === "name" ? a.r.name.localeCompare(b.r.name) : val(b) - val(a)) * (sort.dir === "asc" ? -1 : 1));
     return out;
-  }, [rows, f, scored, sort]);
+  }, [rows, f, scored, sort, lists, scores]);
 
   useEffect(() => {
     try { setCustom(JSON.parse(localStorage.getItem("crm.talentViews") ?? "[]")); } catch { /* ignore */ }
@@ -244,7 +259,20 @@ export function TalentExplorer({ rows, briefs, initialQuery, savedViews, canExpo
             </span>
           </div>
         </div>
+        {more && (
+          <div className="mt-2 flex gap-2 overflow-x-auto pb-0.5 md:flex-wrap md:overflow-visible">
+            <Select label="Gender" value={f.gender} onChange={(v) => set("gender", v)} options={[["female", "Women"], ["male", "Men"], ["non-binary", "Non-binary"]]} />
+            <Select label="Language" value={f.lang} onChange={(v) => set("lang", v)} options={langs.map((l) => [l, l])} />
+            <Select label="Vigor score" value={f.score} onChange={(v) => set("score", v)} options={[["55", "55+ Good"], ["70", "70+ Strong"], ["85", "85+ Excellent"]]} />
+            <Select label="Fee per post" value={f.fee} onChange={(v) => set("fee", v)} options={FEES} />
+            {lists.length > 0 && <Select label="In list" value={f.list} onChange={(v) => set("list", v)} options={lists.map((l) => [l.id, l.name])} />}
+          </div>
+        )}
         <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-line pt-3">
+            <button type="button" onClick={() => setMore((m) => !m)} aria-expanded={more}
+              className={clsx("inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border px-3 text-[12.5px] font-medium transition-colors", more ? "border-cobalt-200 bg-cobalt-50 text-cobalt-700" : "border-line bg-surface text-ink-2 hover:border-line-2")}>
+              <SlidersHorizontal className="h-3.5 w-3.5" /> More filters
+            </button>
           <span className="hidden gap-2 md:flex">
             <Toggle on={f.campus} onClick={() => set("campus", !f.campus)} small>Campus only</Toggle>
             <Toggle on={f.verified} onClick={() => set("verified", !f.verified)} small>Verified insights</Toggle>
@@ -304,14 +332,15 @@ export function TalentExplorer({ rows, briefs, initialQuery, savedViews, canExpo
                     </th>
                     <SortTh k="name">Creator</SortTh>
                     <th>City</th>
-                    <th className="hidden xl:table-cell">College</th>
+                    <th className="hidden 2xl:table-cell">College</th>
                     <SortTh k="followers" className="text-right [&>button]:flex-row-reverse">Followers</SortTh>
                     <SortTh k="er" className="text-right [&>button]:flex-row-reverse">ER</SortTh>
                     <SortTh k="avgViews" className="text-right [&>button]:flex-row-reverse">Avg views</SortTh>
                     <th>Rank</th>
                     <SortTh k="rate" className="text-right [&>button]:flex-row-reverse">Rate</SortTh>
+                    <SortTh k="score">Score</SortTh>
                     <SortTh k="match">Match</SortTh>
-                    <th className="w-12"><span className="sr-only">Quick view</span></th>
+                    <th className="w-20"><span className="sr-only">Save and quick view</span></th>
                   </tr>
                 </thead>
                 <tbody>
@@ -335,16 +364,18 @@ export function TalentExplorer({ rows, briefs, initialQuery, savedViews, canExpo
                           </Link>
                         </td>
                         <td className="whitespace-nowrap text-ink-2">{r.city ?? "—"}</td>
-                        <td className="hidden max-w-[220px] truncate text-ink-2 xl:table-cell" title={r.college ?? undefined}>{r.college ?? <span className="text-faint">—</span>}</td>
+                        <td className="hidden max-w-[220px] truncate text-ink-2 2xl:table-cell" title={r.college ?? undefined}>{r.college ?? <span className="text-faint">—</span>}</td>
                         <td className="text-right font-semibold tabular-nums">{km(r.followers)}</td>
                         <td className={clsx("text-right tabular-nums", (r.er ?? 0) >= 6 ? "font-semibold text-ok" : "text-ink-2")}>{r.er != null ? `${r.er.toFixed(1)}%` : "—"}</td>
                         <td className="text-right tabular-nums text-ink-2">{km(r.avgViews)}</td>
                         <td><RankBadge rank={r.rank} /></td>
                         <td className="whitespace-nowrap text-right tabular-nums text-ink-2">{r.rate ? `₹${(r.rate / 1000).toFixed(r.rate % 1000 ? 1 : 0)}K` : "—"}</td>
+                        <td><ScorePill value={scores.get(r.id) ?? 0} /></td>
                         <td><MatchBar value={m} /></td>
-                        <td>
+                        <td className="whitespace-nowrap">
+                          <span className={clsx("inline-flex transition-opacity", fav.has(r.id) ? "" : "opacity-0 focus-within:opacity-100 group-hover:opacity-100")}><FavouriteButton talentId={r.id} on={fav.has(r.id)} compact /></span>
                           <button onClick={() => { setActive(i); setPeek(pk ? null : r.id); }} aria-label={`Quick view ${r.name}`} aria-expanded={pk}
-                            className={clsx("grid h-8 w-8 place-items-center rounded-full transition-[opacity,background-color]", pk ? "bg-cobalt text-white" : "text-mute opacity-0 hover:bg-canvas-2 hover:text-ink focus-visible:opacity-100 group-hover:opacity-100")}>
+                            className={clsx("inline-grid h-8 w-8 place-items-center rounded-full align-middle transition-[opacity,background-color]", pk ? "bg-cobalt text-white" : "text-mute opacity-0 hover:bg-canvas-2 hover:text-ink focus-visible:opacity-100 group-hover:opacity-100")}>
                             <Eye className="h-4 w-4" />
                           </button>
                         </td>
@@ -431,6 +462,8 @@ export function TalentExplorer({ rows, briefs, initialQuery, savedViews, canExpo
                   </button>
                 </>
               )}
+              <AddToList talentIds={[...selected]} lists={lists} dark label="List" />
+              {selected.size > 1 && <Link href={`/crm/talent/compare?ids=${[...selected].slice(0, 4).join(",")}`} className="btn btn-sm border border-white/15 text-white hover:bg-white/10"><Columns3 className="h-3.5 w-3.5" /> Compare{selected.size > 4 ? " 4" : ""}</Link>}
               {canExport && <a href={exportHref([...selected])} className="btn btn-sm border border-white/15 text-white hover:bg-white/10"><Download className="h-3.5 w-3.5" /> CSV</a>}
             </div>
           </motion.div>

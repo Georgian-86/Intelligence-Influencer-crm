@@ -56,7 +56,7 @@ export type DemoCreator = {
   joined_at: string;
   last_fetched_at: string;
   growth: number[]; // 12 weekly follower points
-  posts: { id: string; type: "reel" | "post" | "carousel"; likes: number; comments: number; views: number; hue: number; caption: string }[];
+  posts: { id: string; type: "reel" | "post" | "carousel"; likes: number; comments: number; views: number; hue: number; caption: string; posted_at: string }[];
   phone: string;
   email: string;
 };
@@ -71,6 +71,8 @@ const CAPTIONS = [
   "Fest season is HERE ✨ who's coming?", "Trying the viral campus café so you don't have to", "GRWM for our college farewell",
   "3 study hacks that saved my semester", "Mumbai monsoon diaries 🌧️", "This drop sold out in 4 minutes", "POV: your first internship day",
   "Rating every chai stall near campus", "Behind the scenes of our dance crew's routine", "My ₹500 weekend in Pune",
+  "Paid partnership with @brewhouse.coffee ☕ my exam-week fuel #ad", "Unboxing the new @kicksbykai drop 👟 #collab",
+  "Night-before-exam snacks ft. @snackrush #sponsored #food", "Glass skin in 3 steps with @glowlab.in ✨ #skincare #ad",
 ];
 
 const RANKS: Rank[] = ["bronze", "silver", "silver", "gold", "gold", "platinum"];
@@ -137,7 +139,7 @@ function makeCreator(i: number): DemoCreator {
     growth,
     posts: Array.from({ length: 9 }, (_, k) => {
       const views = Math.round(followers * (0.4 + r() * 2.2));
-      return { id: `${i}-${k}`, type: pick(["reel", "reel", "post", "carousel"] as const), likes: Math.round(avgLikes * (0.6 + r() * 0.9)), comments: Math.round(avgComments * (0.5 + r())), views, hue: (hue + k * 23) % 360, caption: pick(CAPTIONS) };
+      return { id: `${i}-${k}`, type: pick(["reel", "reel", "post", "carousel"] as const), likes: Math.round(avgLikes * (0.6 + r() * 0.9)), comments: Math.round(avgComments * (0.5 + r())), views, hue: (hue + k * 23) % 360, caption: pick(CAPTIONS), posted_at: daysAgo(1 + k * 4 + ((i + k) % 3)) };
     }),
     phone: `+91 98${between(10, 99)}${between(100000, 999999)}`,
     email: `${handle.replace(/[^a-z]/g, "")}@gmail.com`,

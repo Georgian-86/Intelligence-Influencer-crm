@@ -7,18 +7,19 @@ export type PoolFilters = {
 };
 
 export type PoolRow = {
-  id: string; display_name: string; city: string | null; gender: string | null;
+  id: string; display_name: string; city: string | null; gender: string | null; languages?: string[];
   is_influencer: boolean; is_event_talent: boolean; categories: string[]; skills: string[];
   rank: string; rating: number | null; rate_per_post: number | null; rate_full_day: number | null;
   created_at: string;
-  ig: { id: string; handle: string; followers: number | null; engagement_rate: number | null; avg_likes: number | null; profile_pic_url: string | null } | null;
+  reliability_score?: number | null;
+  ig: { id: string; handle: string; followers: number | null; following?: number | null; engagement_rate: number | null; avg_likes: number | null; avg_comments?: number | null; avg_views?: number | null; profile_pic_url: string | null } | null;
 };
 
 export async function searchPool(f: PoolFilters, limit = 500): Promise<PoolRow[]> {
   const supabase = await createClient();
   let q = supabase
     .from("talent_profiles")
-    .select("id, display_name, city, gender, is_influencer, is_event_talent, categories, skills, rank, rating, rate_per_post, rate_full_day, created_at, social_accounts(id, handle, followers, engagement_rate, avg_likes, profile_pic_url, platform)")
+    .select("id, display_name, city, gender, languages, is_influencer, is_event_talent, categories, skills, rank, rating, reliability_score, rate_per_post, rate_full_day, created_at, social_accounts(id, handle, followers, following, engagement_rate, avg_likes, avg_comments, avg_views, profile_pic_url, platform)")
     .eq("status", "approved")
     .limit(2000);
   if (f.kind === "influencer") q = q.eq("is_influencer", true);

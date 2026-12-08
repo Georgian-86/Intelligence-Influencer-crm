@@ -26,6 +26,10 @@ export type TalentRow = {
   event: boolean;
   growth: number[];
   rating: number | null;
+  gender?: string | null;
+  languages?: string[];
+  /** Vigor score, when the loader could compute it. */
+  score?: number | null;
 };
 
 export type BriefCriteriaVM = {

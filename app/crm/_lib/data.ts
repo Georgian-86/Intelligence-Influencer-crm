@@ -16,6 +16,7 @@ import { imgSrc } from "@/components/ui";
 import { matchScore } from "@/components/crm/match-score";
 import type { BrandDecision, BriefCriteriaVM, CampaignVM, DeliverableRow, EnquiryVM, Health, PipelineCard, PipelineStage, TalentRow } from "@/components/crm/types";
 import { liveDeliverables, liveReport, liveSubmissions } from "./execution";
+import { vigorScore, type InsightInput } from "@/lib/insights";
 
 export const crmNow = () => (isDemo() ? DEMO_NOW : Date.now());
 
@@ -28,7 +29,7 @@ export function demoRow(c: DemoCreator): TalentRow {
     id: c.id, name: c.display_name, handle: c.handle, photo: null, hue: c.hue, city: c.city, college: c.college_name, campus: c.in_college,
     followers: c.followers, er: c.engagement_rate, avgViews: c.avg_views, avgLikes: c.avg_likes, rank: c.rank, rate: c.rate_per_post,
     verified: c.verified_insights, availability: availabilityOf(c.id), categories: c.categories, influencer: c.is_influencer, event: c.is_event_talent,
-    growth: c.growth, rating: c.rating,
+    growth: c.growth, rating: c.rating, gender: c.gender, languages: c.languages,
   };
 }
 
@@ -36,14 +37,24 @@ function liveRow(r: PoolRow): TalentRow {
   return {
     id: r.id, name: r.display_name, handle: r.ig?.handle ?? null, photo: r.ig?.profile_pic_url ? imgSrc(r.ig.profile_pic_url) : null, hue: hashHue(r.id),
     city: r.city, college: null, campus: r.categories.includes("Student / Campus"), followers: r.ig?.followers ?? null, er: r.ig?.engagement_rate ?? null,
-    avgViews: null, avgLikes: r.ig?.avg_likes ?? null, rank: r.rank, rate: r.rate_per_post, verified: false, availability: "available",
+    avgViews: r.ig?.avg_views ?? null, avgLikes: r.ig?.avg_likes ?? null, rank: r.rank, rate: r.rate_per_post, verified: false, availability: "available",
     categories: r.categories, influencer: r.is_influencer, event: r.is_event_talent, growth: [], rating: r.rating,
+    gender: r.gender, languages: r.languages ?? [],
   };
 }
 
 export const listTalent = cache(async (): Promise<TalentRow[]> => {
-  if (isDemo()) return CREATORS.filter((c) => c.status === "approved").map(demoRow);
-  return (await searchPool({ sort: "followers" }, 1000)).map(liveRow);
+  if (isDemo()) {
+    // Fixtures hold every creator's posts and history, so rows carry the same score as the profile.
+    const rows = CREATORS.filter((c) => c.status === "approved").map(demoRow);
+    const details = await Promise.all(rows.map((r) => getTalentDetail(r.id, "")));
+    return rows.map((r, k) => ({ ...r, score: details[k] ? vigorScore(insightInput(details[k]!)).total : null }));
+  }
+  return (await searchPool({ sort: "followers" }, 1000)).map((p) => {
+    const row = liveRow(p);
+    const sc = vigorScore({ followers: row.followers, following: p.ig?.following ?? null, er: row.er, avgLikes: row.avgLikes, avgComments: p.ig?.avg_comments ?? null, avgViews: row.avgViews, growth: [], posts: [], rate: row.rate, reliability: p.reliability_score ?? null, rating: row.rating, campaigns: 0, categories: row.categories });
+    return { ...row, score: sc.total };
+  });
 });
 
 function demoBriefVM(b: (typeof BRIEFS)[number]): BriefCriteriaVM {
@@ -64,12 +75,41 @@ export const listOpenBriefs = cache(async (orgId: string): Promise<BriefCriteria
 export type TalentDetail = {
   row: TalentRow; bio: string | null; languages: string[]; skills: string[]; gender: string | null; status: string; reliability: number | null;
   rateDay: number | null; following: number | null; posts: number | null; igId: string | null; igUrl: string | null; lastFetched: string | null;
-  audience: { age_18_24: number; female: number; top_cities: { city: string; pct: number }[] } | null;
-  content: { id: string; type: string; likes: number | null; comments: number | null; views: number | null; hue: number; thumb: string | null; url: string | null; caption: string | null }[];
+  audience: { age_18_24: number; female: number; top_cities: { city: string; pct: number }[]; source: "verified" | "estimated"; sample?: number | null } | null;
+  content: { id: string; type: string; likes: number | null; comments: number | null; views: number | null; hue: number; thumb: string | null; url: string | null; caption: string | null; postedAt: string | null }[];
+  /** Weekly follower snapshots with their dates, oldest first. */
+  growthDates: string[];
   history: { id: string; brief: string; briefId: string; campaign: string; stage: string; agreed: number | null; quoted: number | null; at: string }[];
   notes: { id: string; body: string; author: string; at: string }[];
   contact: { email: string | null; phone: string | null; whatsapp: string | null } | null;
 };
+
+/** Last snapshot of each ISO week, oldest first, at most 26 weeks. */
+function weeklySnapshots(rows: { followers: number | null; fetched_at: string }[]) {
+  const byWeek = new Map<number, { followers: number; at: string }>();
+  for (const r of rows) {
+    if (r.followers == null) continue;
+    byWeek.set(Math.floor(Date.parse(r.fetched_at) / (7 * 86400000)), { followers: r.followers, at: r.fetched_at });
+  }
+  return [...byWeek.entries()].sort((a, b) => a[0] - b[0]).map(([, v]) => v).slice(-26);
+}
+
+/** Creators most like this one: shared niches, similar size, same city. */
+export async function similarTalent(row: TalentRow, n = 6): Promise<TalentRow[]> {
+  const all = await listTalent();
+  const size = (f: number | null) => (f ? Math.log10(f) : 0);
+  return all
+    .filter((r) => r.id !== row.id)
+    .map((r) => {
+      const shared = r.categories.filter((c) => row.categories.includes(c)).length;
+      const s = shared * 3 + (r.city && r.city === row.city ? 2 : 0) + Math.max(0, 2 - Math.abs(size(r.followers) - size(row.followers)) * 2) + (r.campus === row.campus ? 0.5 : 0);
+      return { r, s };
+    })
+    .filter((x) => x.s >= 3)
+    .sort((a, b) => b.s - a.s)
+    .slice(0, n)
+    .map((x) => x.r);
+}
 
 export async function getTalentDetail(id: string, orgId: string): Promise<TalentDetail | null> {
   if (isDemo()) {
@@ -83,8 +123,9 @@ export async function getTalentDetail(id: string, orgId: string): Promise<Talent
     return {
       row: demoRow(c), bio: c.bio, languages: c.languages, skills: c.skills, gender: c.gender, status: c.status, reliability: c.reliability_score,
       rateDay: c.rate_full_day, following: c.following, posts: c.posts_count, igId: null, igUrl: `https://instagram.com/${c.handle}`, lastFetched: c.last_fetched_at,
-      audience: c.audience,
-      content: c.posts.map((p) => ({ id: p.id, type: p.type, likes: p.likes, comments: p.comments, views: p.views, hue: p.hue, thumb: null, url: null, caption: p.caption })),
+      audience: { ...c.audience, source: c.verified_insights ? "verified" : "estimated", sample: c.verified_insights ? null : 400 + ((c.followers >> 4) % 600) },
+      content: c.posts.map((p) => ({ id: p.id, type: p.type, likes: p.likes, comments: p.comments, views: p.views, hue: p.hue, thumb: null, url: null, caption: p.caption, postedAt: p.posted_at })),
+      growthDates: c.growth.map((_, k) => new Date(DEMO_NOW - (c.growth.length - 1 - k) * 7 * 86400000).toISOString()),
       history, notes: notesFor(c),
       contact: history.length ? { email: c.email, phone: c.phone, whatsapp: c.phone } : null,
     };
@@ -98,19 +139,26 @@ export async function getTalentDetail(id: string, orgId: string): Promise<Talent
     supabase.from("notes").select("id, body, created_at, profiles(full_name, email)").eq("talent_id", id).eq("org_id", orgId).order("created_at", { ascending: false }),
     supabase.from("intents").select("id, stage, quoted_rate, agreed_rate, updated_at, briefs(id, title, campaigns(name))").eq("talent_id", id).eq("org_id", orgId).order("updated_at", { ascending: false }),
   ]);
-  const { data: posts } = ig ? await supabase.from("social_posts").select("*").eq("account_id", ig.id).order("posted_at", { ascending: false }).limit(9) : { data: [] };
+  const [{ data: posts }, { data: snaps }] = ig
+    ? await Promise.all([
+        supabase.from("social_posts").select("*").eq("account_id", ig.id).order("posted_at", { ascending: false }).limit(24),
+        supabase.from("social_snapshots").select("followers, fetched_at").eq("account_id", ig.id).order("fetched_at", { ascending: true }).limit(400),
+      ])
+    : [{ data: [] }, { data: [] }];
+  const weekly = weeklySnapshots((snaps ?? []) as { followers: number | null; fetched_at: string }[]);
   const hue = hashHue(t.id);
   return {
     row: {
       id: t.id, name: t.display_name, handle: ig?.handle ?? null, photo: ig?.profile_pic_url ? imgSrc(ig.profile_pic_url) : t.photo_url, hue, city: t.city, college: null,
       campus: (t.categories ?? []).includes("Student / Campus"), followers: ig?.followers ?? null, er: ig?.engagement_rate != null ? Number(ig.engagement_rate) : null,
       avgViews: ig?.avg_views != null ? Number(ig.avg_views) : null, avgLikes: ig?.avg_likes != null ? Number(ig.avg_likes) : null, rank: t.rank, rate: t.rate_per_post,
-      verified: !!ig?.is_verified, availability: "available", categories: t.categories ?? [], influencer: t.is_influencer, event: t.is_event_talent, growth: [], rating: t.rating,
+      verified: !!ig?.is_verified, availability: "available", categories: t.categories ?? [], influencer: t.is_influencer, event: t.is_event_talent, growth: weekly.map((w) => w.followers), rating: t.rating,
     },
+    growthDates: weekly.map((w) => w.at),
     bio: t.bio ?? ig?.biography ?? null, languages: t.languages ?? [], skills: t.skills ?? [], gender: t.gender, status: t.status, reliability: t.reliability_score,
     rateDay: t.rate_full_day, following: ig?.following ?? null, posts: ig?.posts_count ?? null, igId: ig?.id ?? null, igUrl: ig?.url ?? (ig ? `https://instagram.com/${ig.handle}` : null), lastFetched: ig?.last_fetched_at ?? null,
     audience: null,
-    content: (posts ?? []).map((p, k) => ({ id: p.id, type: p.post_type ?? "post", likes: p.likes, comments: p.comments, views: p.views, hue: (hue + k * 23) % 360, thumb: p.thumbnail_url ? imgSrc(p.thumbnail_url) : null, url: p.url, caption: p.caption })),
+    content: (posts ?? []).map((p, k) => ({ id: p.id, type: p.post_type ?? "post", likes: p.likes, comments: p.comments, views: p.views, hue: (hue + k * 23) % 360, thumb: p.thumbnail_url ? imgSrc(p.thumbnail_url) : null, url: p.url, caption: p.caption, postedAt: p.posted_at })),
     history: (intents ?? []).map((i) => {
       const b = i.briefs as unknown as { id: string; title: string; campaigns: { name: string } | null } | null;
       return { id: i.id, brief: b?.title ?? "", briefId: b?.id ?? "", campaign: b?.campaigns?.name ?? "", stage: i.stage, agreed: i.agreed_rate, quoted: i.quoted_rate, at: i.updated_at };
@@ -387,5 +435,16 @@ export async function getToday(orgId: string): Promise<TodayData> {
     kpis: { reach: campaigns.reduce((s, c) => s + (c.views ?? 0), 0) || null, reachSeries: [], live: campaigns.reduce((s, c) => s + c.live, 0), liveSeries: [], confirmed: campaigns.reduce((s, c) => s + c.confirmed, 0), confirmedSeries: [], spent: activeCamps.reduce((s, c) => s + c.spent, 0), budget: budget || null, spendSeries: [] },
     activity,
     team,
+  };
+}
+
+/* ---------------- insights ---------------- */
+/** Shape a loaded profile into the input the insight functions take. */
+export function insightInput(t: TalentDetail): InsightInput {
+  return {
+    followers: t.row.followers, following: t.following, er: t.row.er, avgLikes: t.row.avgLikes, avgViews: t.row.avgViews,
+    growth: t.row.growth, rate: t.row.rate, reliability: t.reliability, rating: t.row.rating, categories: t.row.categories,
+    campaigns: t.history.filter((h) => h.stage === "confirmed" || h.stage === "delivered").length,
+    posts: t.content.map((p) => ({ id: p.id, type: p.type, likes: p.likes, comments: p.comments, views: p.views, caption: p.caption, postedAt: p.postedAt })),
   };
 }
