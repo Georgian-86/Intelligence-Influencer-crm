@@ -25,7 +25,7 @@ const { data, error } = await db
   .from("audience_demographics")
   .select("talent_id, source, vendor, gender, age, cities, states, talent_profiles(id, city, gender, date_of_birth, languages, categories, social_accounts(followers, platform))");
 if (error) {
-  console.error(`Could not read audience_demographics: ${error.message}. Has migration 0008 been applied?`);
+  console.error(`Could not read audience_demographics: ${error.message}. Has migration 0009_audience been applied?`);
   process.exit(1);
 }
 

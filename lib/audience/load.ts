@@ -48,7 +48,7 @@ function toRecord(r: AudRow): AudienceRecord {
   return { source: r.source, vendor: r.vendor, sampleSize: r.sample_size, capturedAt: r.captured_at, female, age, cities: shares(r.cities), states: shares(r.states) };
 }
 
-/** Every connected creator with their real insights. Empty until 0008 is applied and creators connect. */
+/** Every connected creator with their real insights. Empty until 0009_audience is applied and creators connect. */
 export const loadPeers = cache(async (): Promise<Peer[]> => {
   const d = db();
   if (!d) return [];
