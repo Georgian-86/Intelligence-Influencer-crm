@@ -1,16 +1,17 @@
 "use client";
 
 import { motion, useReducedMotion } from "motion/react";
-import { BadgeCheck, GraduationCap, MapPin, Gauge } from "lucide-react";
+import { BadgeCheck, GraduationCap, MapPin, Gauge, Sparkles } from "lucide-react";
 import { clsx } from "clsx";
 import { Avatar, MediaTile, km } from "@/components/kit";
 import { CountUp } from "@/components/motion/reveal";
 import type { Draft } from "./types";
+import type { AudienceView } from "@/lib/audience/model";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
 /** The profile as brands will see it — fills in live as the creator answers each step. */
-export function PreviewCard({ d, fetching, variant = "full" }: { d: Draft; fetching: boolean; variant?: "full" | "mini" }) {
+export function PreviewCard({ d, fetching, variant = "full", audience = null }: { d: Draft; fetching: boolean; variant?: "full" | "mini"; audience?: AudienceView | null }) {
   const reduce = useReducedMotion();
   const p = d.preview;
   const name = d.fullName || (p ? p.fullName || `@${p.handle}` : d.handle ? `@${d.handle}` : "");
@@ -139,6 +140,8 @@ export function PreviewCard({ d, fetching, variant = "full" }: { d: Draft; fetch
           )}
         </div>
 
+        {has && audience && <AudienceTeaser v={audience} />}
+
         {d.interests.length > 0 && (
           <motion.div {...rise(0)} className="mt-4 rounded-[14px] bg-canvas px-3.5 py-2.5 text-[13px] text-ink-2">
             <span className="font-semibold text-ink">Open to:</span> {d.interests.join(", ")}
@@ -156,6 +159,26 @@ export function PreviewCard({ d, fetching, variant = "full" }: { d: Draft; fetch
         </div>
       </div>
     </article>
+  );
+}
+
+/** Who probably follows them, before they connect Instagram, with the honest ± and the nudge to verify. */
+function AudienceTeaser({ v }: { v: AudienceView }) {
+  const topAge = [...v.age].sort((a, b) => b.pct - a.pct)[0];
+  const cities = v.cities.slice(0, 2).map((c) => c.name);
+  return (
+    <div className="mt-5 rounded-[16px] border border-cobalt-100 bg-cobalt-50/60 p-3.5">
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-[12px] font-semibold text-cobalt-700">Estimated audience</span>
+        <span className="inline-flex items-center gap-1 rounded-full bg-surface px-2 py-0.5 text-[11px] font-semibold text-cobalt-700"><Sparkles className="h-3 w-3" aria-hidden /> Estimate</span>
+      </div>
+      <div className="mt-2 grid grid-cols-3 gap-2 text-center">
+        <div><div className="font-display text-[18px] font-bold tabular-nums">{Math.round(v.female)}%</div><div className="text-[11px] text-mute">women{v.genderMargin ? ` ±${v.genderMargin}` : ""}</div></div>
+        {topAge && <div><div className="font-display text-[18px] font-bold">{topAge.bucket}</div><div className="text-[11px] text-mute">top age, {Math.round(topAge.pct)}%</div></div>}
+        <div className="min-w-0"><div className="truncate font-display text-[15px] font-bold leading-[27px]">{cities[0] ?? "India"}</div><div className="truncate text-[11px] text-mute">{cities[1] ? `then ${cities[1]}` : "top city"}</div></div>
+      </div>
+      <p className="mt-2.5 text-[11.5px] leading-snug text-ink-2">Connect Instagram after setup to swap this for your exact, verified audience.</p>
+    </div>
   );
 }
 

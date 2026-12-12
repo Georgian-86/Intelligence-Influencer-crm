@@ -7,6 +7,9 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { isDemo, ME } from "@/lib/demo";
 import { COLLEGES } from "@/lib/colleges";
+import { estimateFromSignals } from "@/lib/audience/load";
+import { DEMO_PEERS } from "@/lib/demo/audience";
+import type { AudienceView, CreatorSignals } from "@/lib/audience/model";
 import { inferFromBio, parseInstagramHandle, previewInstagram, syncInstagramAccount, type InstagramPreview } from "@/lib/instagram";
 
 /* ------------------------------------------------------------------ step 1: Instagram */
@@ -71,6 +74,32 @@ async function livePreview(handle: string): Promise<PreviewResult> {
     return /not found|not public|does not exist/i.test(msg)
       ? { ok: false, code: "not_found", error: `We couldn't find @${handle}. Check the spelling, or make sure the account is public.` }
       : { ok: false, code: "unavailable", error: "Instagram is slow to respond right now. Continue and we'll sync your stats in the background." };
+  }
+}
+
+/* ------------------------------------------------------------------ audience estimate */
+
+export type AudienceDraft = {
+  city: string | null; languages: string[]; niches: string[]; followers: number | null;
+  bio: string | null; inCollege: boolean | null;
+};
+
+/**
+ * The estimated audience for the profile being set up, so a new creator sees who probably follows
+ * them before they connect Instagram. Uses only what they typed or what their public profile shows.
+ */
+export async function estimateDraftAudience(a: AudienceDraft): Promise<AudienceView | null> {
+  try {
+    const clean = (xs: unknown) => (Array.isArray(xs) ? xs.filter((x): x is string => typeof x === "string").slice(0, 12).map((x) => x.slice(0, 60)) : []);
+    const signals: CreatorSignals = {
+      id: "draft", city: typeof a.city === "string" ? a.city.slice(0, 80) : null, gender: null, age: a.inCollege ? 20 : null,
+      languages: clean(a.languages), categories: clean(a.niches), followers: Number.isFinite(a.followers) ? Number(a.followers) : null,
+      campus: !!a.inCollege, captions: [], bio: typeof a.bio === "string" ? a.bio.slice(0, 500) : null,
+    };
+    return await estimateFromSignals(signals, isDemo() ? DEMO_PEERS : []);
+  } catch (e) {
+    console.error("[onboarding] audience estimate failed", e instanceof Error ? e.message : e);
+    return null;
   }
 }
 

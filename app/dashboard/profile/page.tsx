@@ -53,13 +53,14 @@ export default async function Profile({ searchParams }: { searchParams: Promise<
         </div>
       </section>
 
+      {/* On phones the two columns dissolve (max-lg:contents) so Audience can sit right after the stats. */}
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
-        <div className="space-y-6">
-          <section id="stats" className="scroll-mt-24">
+        <div className="max-lg:contents lg:space-y-6">
+          <section id="stats" className="scroll-mt-24 max-lg:order-1">
             <StatsSync followers={c.followers} er={c.er} avgViews={c.avgViews} series={c.series} lastSyncedAt={c.lastSyncedAt} accountId={c.igAccountId} fetchStatus={c.fetchStatus} fetchError={c.fetchError} />
           </section>
 
-          <section className="card p-5 sm:p-6" aria-labelledby="content-h">
+          <section className="card p-5 max-lg:order-3 sm:p-6" aria-labelledby="content-h">
             <div className="flex items-end justify-between">
               <div>
                 <h2 id="content-h" className="font-display text-[18px] font-semibold tracking-[-0.02em]">Recent content</h2>
@@ -76,23 +77,23 @@ export default async function Profile({ searchParams }: { searchParams: Promise<
             ) : <p className="mt-4 rounded-[14px] bg-canvas px-4 py-6 text-center text-[14px] text-mute">Your posts appear here after the first Instagram sync.</p>}
           </section>
 
-          <AboutSection init={{ bio: c.bio, city: c.city, categories: c.categories, languages: c.languages, gender: c.gender, dob: c.dob }} />
-          <PortfolioSection init={c.portfolio} />
+          <div className="max-lg:order-4"><AboutSection init={{ bio: c.bio, city: c.city, categories: c.categories, languages: c.languages, gender: c.gender, dob: c.dob }} /></div>
+          <div className="max-lg:order-5"><PortfolioSection init={c.portfolio} /></div>
         </div>
 
-        <div className="space-y-6">
-          <section id="audience" className="card scroll-mt-24 overflow-hidden p-5 sm:p-6" aria-labelledby="aud-h">
+        <div className="max-lg:contents lg:space-y-6">
+          <section id="audience" className="card scroll-mt-24 overflow-hidden p-5 max-lg:order-2 sm:p-6" aria-labelledby="aud-h">
             <h2 id="aud-h" className="font-display text-[18px] font-semibold tracking-[-0.02em]">Audience</h2>
             {c.audience ? (
               <div className="mt-4"><AudiencePanel view={c.audience} /></div>
             ) : (
-              <p className="mt-3 text-[13px] text-mute">Your audience appears after your Instagram is linked.</p>
+              <p className="mt-3 text-[13px] text-mute">Add your city and niche and we<p className="mt-3 text-[13px] text-mute">Your audience appears after your Instagram is linked.</p>apos;ll estimate who follows you.</p>
             )}
             <InstagramConnect c={c} notice={sp.ig} />
           </section>
-          <RatesSection init={{ ratePerPost: c.ratePerPost, rateFullDay: c.rateFullDay, rateNotes: c.rateNotes }} />
-          <ContactSection init={{ whatsapp: c.whatsapp, email: c.email }} />
-          <p className="flex items-start gap-2 px-1 text-[12.5px] leading-relaxed text-mute">
+          <div className="max-lg:order-6"><RatesSection init={{ ratePerPost: c.ratePerPost, rateFullDay: c.rateFullDay, rateNotes: c.rateNotes }} /></div>
+          <div className="max-lg:order-7"><ContactSection init={{ whatsapp: c.whatsapp, email: c.email }} /></div>
+          <p className="flex items-start gap-2 px-1 max-lg:order-8 text-[12.5px] leading-relaxed text-mute">
             <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-ok" /> Brands see your public profile, stats and content. Your rates, phone and email stay with Vigor.
           </p>
         </div>

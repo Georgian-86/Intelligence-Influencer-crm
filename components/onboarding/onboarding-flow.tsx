@@ -6,7 +6,8 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ArrowLeft, ArrowRight, Check, LoaderCircle, Rocket } from "lucide-react";
 import { clsx } from "clsx";
 import { Logo } from "@/components/brand/logo";
-import { completeOnboarding, fetchInstagramPreview } from "@/app/onboarding/actions";
+import { completeOnboarding, estimateDraftAudience, fetchInstagramPreview } from "@/app/onboarding/actions";
+import type { AudienceView } from "@/lib/audience/model";
 import { PHONE_KEY } from "./auth-form";
 import { PreviewCard } from "./preview-card";
 import { StepInstagram, type FetchPhase } from "./step-instagram";
@@ -43,6 +44,7 @@ export function OnboardingFlow({ ctx }: { ctx: OnboardingContext }) {
   const [err, setErr] = useState<{ msg: string; code: string | null } | null>(null);
   const [bioCollege, setBioCollege] = useState<{ id: string; name: string; city: string } | null>(null);
   const [launching, setLaunching] = useState<string | null>(null);
+  const [audience, setAudience] = useState<AudienceView | null>(null);
   const [pending, start] = useTransition();
   const [ready, setReady] = useState(false);
   const dir = useRef(1);
@@ -87,6 +89,19 @@ export function OnboardingFlow({ ctx }: { ctx: OnboardingContext }) {
   }, []);
 
   useEffect(() => { if (ready) try { localStorage.setItem(draftKey(ctx), JSON.stringify(d)); } catch {} }, [d, ready, ctx]);
+
+  // Re-estimate the audience as the details it depends on change, debounced so typing stays smooth.
+  const audKey = JSON.stringify([d.city, d.languages, d.niches, d.preview?.followers ?? null, d.preview?.bio ?? null, d.inCollege, !!d.preview || d.manual]);
+  useEffect(() => {
+    if (!d.preview && !d.manual) { setAudience(null); return; }
+    let live = true;
+    const t = setTimeout(() => {
+      estimateDraftAudience({ city: d.city, languages: d.languages, niches: d.niches, followers: d.preview?.followers ?? null, bio: d.preview?.bio ?? null, inCollege: d.inCollege })
+        .then((v) => { if (live) setAudience(v); }).catch(() => {});
+    }, 500);
+    return () => { live = false; clearTimeout(t); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [audKey]);
 
   const goTo = (s: Step, mode: "push" | "replace" = "push") => {
     dir.current = s > step ? 1 : -1;
@@ -210,7 +225,7 @@ export function OnboardingFlow({ ctx }: { ctx: OnboardingContext }) {
                   <StepInstagram d={d} set={set} phase={ready ? phase : "input"} error={err?.msg ?? null} errorCode={err?.code ?? null}
                     onFetch={doFetch} onRetry={onRetry} onManual={onManual} editing={editing} setEditing={setEditing} />
                   {(fetching || phase === "review") && !d.manual && (
-                    <div className="mt-6 lg:hidden"><PreviewCard d={d} fetching={fetching} /></div>
+                    <div className="mt-6 lg:hidden"><PreviewCard d={d} fetching={fetching} audience={audience} /></div>
                   )}
                 </>
               )}
@@ -245,7 +260,7 @@ export function OnboardingFlow({ ctx }: { ctx: OnboardingContext }) {
               <span className="font-semibold text-ink-2">Your profile, as brands see it</span>
               <span className="inline-flex items-center gap-1.5 text-mute"><span className="h-1.5 w-1.5 rounded-full bg-ok" />Live preview</span>
             </div>
-            <PreviewCard d={d} fetching={fetching} />
+            <PreviewCard d={d} fetching={fetching} audience={audience} />
             <p className="mt-4 text-[12.5px] leading-relaxed text-mute">Date of birth, rates and portfolio can wait. We&apos;ll ask when a brief needs them.</p>
           </div>
         </aside>

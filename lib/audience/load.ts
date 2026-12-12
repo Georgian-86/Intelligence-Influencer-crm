@@ -123,3 +123,20 @@ export async function audienceForIds(ids: string[]): Promise<Record<string, Audi
   }));
   return out;
 }
+
+/**
+ * An estimate from signals alone, for a creator who isn't saved yet (onboarding). Learns from the
+ * same connected peers as audienceFor; `fallbackPeers` stands in when there's no database (demo).
+ */
+export async function estimateFromSignals(s: CreatorSignals, fallbackPeers: Peer[] = []): Promise<AudienceView> {
+  const [peers, errors] = await Promise.all([loadPeers(), loadErrors()]);
+  return toView(estimateAudience(s, peers.length ? peers : fallbackPeers, { vendor: null, errors: { model: errors.model, vendor: null } }));
+}
+
+/** Ids of creators whose audience comes from their own Instagram insights. For agency views only. */
+export const verifiedTalentIds = cache(async (): Promise<Set<string>> => {
+  const d = db();
+  if (!d) return new Set();
+  const { data } = await d.from("audience_demographics").select("talent_id").eq("source", "instagram_insights").limit(10000);
+  return new Set((data ?? []).map((r) => r.talent_id as string));
+});

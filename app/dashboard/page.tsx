@@ -7,6 +7,7 @@ import { MatchCard } from "@/components/creator/match-card";
 import { StatsSync } from "@/components/creator/stats-sync";
 import { CampusCard, EarningsCard, PipelineTimeline } from "@/components/creator/cards";
 import { SectionHead } from "@/components/creator/bits";
+import { AudienceSnapshot } from "@/components/creator/audience-snapshot";
 import { getApplications, getBriefs, getCampus, getCreator, getEarnings } from "./_lib/data";
 import { profileStrength } from "./_lib/score";
 
@@ -75,6 +76,8 @@ export default async function CreatorHome({ searchParams }: { searchParams: Prom
           ) : <p className="mt-auto rounded-[14px] bg-ok-bg px-3.5 py-3 text-[13.5px] font-medium text-ok">Your profile is complete.</p>}
         </div>
       </section>
+
+      <AudienceSnapshot c={c} />
 
       {/* matched */}
       <section aria-labelledby="matched-h">

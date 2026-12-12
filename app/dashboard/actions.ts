@@ -98,12 +98,14 @@ export async function disconnectInstagram() {
 
 /** Re-read follower demographics now (the daily job does this too). */
 export async function resyncInstagramInsights() {
+  let status = "synced";
   if (!isDemo()) {
     const talent = await getMyTalent();
-    if (talent) await syncInsights(talent.id);
+    const r = talent ? await syncInsights(talent.id) : { ok: false, stored: false };
+    status = r.stored ? "synced" : r.ok ? "connected_small" : "sync_failed";
   }
   revalidatePath("/dashboard", "layout");
-  redirect("/dashboard/profile?ig=synced#audience");
+  redirect(`/dashboard/profile?ig=${status}#audience`);
 }
 
 /** Edit-in-place saves from the profile page. Only whitelisted fields are written. */
