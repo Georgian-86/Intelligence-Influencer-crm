@@ -1,5 +1,6 @@
 import { timingSafeEqual } from "node:crypto";
-import { NextResponse, type NextRequest } from "next/server";
+import { NextResponse, after, type NextRequest } from "next/server";
+import { syncInstagramAccount } from "@/lib/instagram";
 import { getMyTalent, getUser } from "@/lib/session";
 import { ConnectError, IG_STATE_COOKIE, exchangeCode, instagramLoginConfigured, saveConnection, syncInsights } from "@/lib/instagram-login";
 
@@ -27,7 +28,12 @@ export async function GET(req: NextRequest) {
 
   try {
     const token = await exchangeCode(code);
-    await saveConnection(talent.id, token);
+    const saved = await saveConnection(talent.id, token);
+    // A new or changed account has no posts or engagement yet: fetch them once the creator is back.
+    if (saved.handleChanged && saved.accountId && process.env.APIFY_TOKEN) {
+      const id = saved.accountId;
+      after(() => syncInstagramAccount(id).catch((e) => console.error("[instagram-login] post-connect fetch failed", e)));
+    }
     const sync = await syncInsights(talent.id);
     return back(req, sync.stored ? "connected" : sync.ok ? "connected_small" : "connected_pending");
   } catch (e) {

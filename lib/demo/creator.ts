@@ -5,7 +5,9 @@
 import { BRIEFS, ME, MY_APPLICATIONS, type DemoBrief, type Stage } from "./fixtures";
 
 const BASE = Date.UTC(2026, 10, 19);
-const ahead = (d: number) => new Date(BASE + d * 86400000).toISOString().slice(0, 10);
+// Deadlines stay in the future however long after BASE the demo is opened.
+const TODAY = Math.max(BASE, Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth(), new Date().getUTCDate()));
+const ahead = (d: number) => new Date(TODAY + d * 86400000).toISOString().slice(0, 10);
 const ago = (d: number) => new Date(BASE - d * 86400000).toISOString();
 
 /** Briefs that are still open for the demo creator (the shared fixture briefs are mostly applied to already). */

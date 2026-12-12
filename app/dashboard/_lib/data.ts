@@ -80,7 +80,7 @@ export const getCreator = cache(async (): Promise<CreatorVM | null> => {
   const postRows = (posts ?? []) as { id: string; post_type: string | null; url: string | null; caption: string | null; thumbnail_url: string | null; likes: number | null; views: number | null }[];
   const snapRows = (snaps ?? []) as { followers: number | null; engagement_rate: number | null }[];
   const [audience, conn] = await Promise.all([
-    ig ? audienceFor(talent, ig, postRows.map((p) => p.caption ?? "")) : Promise.resolve(null),
+    audienceFor(talent, ig, postRows.map((p) => p.caption ?? "")),
     connectionStatus(talent.id).catch(() => null),
   ]);
   return {

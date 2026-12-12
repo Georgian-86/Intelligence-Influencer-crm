@@ -142,10 +142,28 @@ export async function saveConnection(talentId: string, t: { token: string; expir
     full_name: me.name ?? null, biography: me.biography ?? null, profile_pic_url: me.profile_picture_url ?? null,
     followers: me.followers_count ?? null, following: me.follows_count ?? null, posts_count: me.media_count ?? null,
   };
-  const { data: mine } = await d.from("social_accounts").select("id").eq("talent_id", talentId).eq("platform", "instagram").maybeSingle();
-  if (owner) await d.from("social_accounts").update(profile).eq("id", owner.id);
-  else if (mine) await d.from("social_accounts").update({ handle, url: `https://instagram.com/${handle}`, ...profile }).eq("id", mine.id);
-  else await d.from("social_accounts").insert({ talent_id: talentId, platform: "instagram", handle, url: `https://instagram.com/${handle}`, ...profile });
+  const { data: mine } = await d.from("social_accounts").select("id, handle").eq("talent_id", talentId).eq("platform", "instagram").maybeSingle();
+  let accountId: string | null = owner?.id ?? mine?.id ?? null;
+  let handleChanged = false;
+  if (owner) {
+    await d.from("social_accounts").update(profile).eq("id", owner.id);
+  } else if (mine) {
+    // They connected a different account from the one typed at signup: the old posts and metrics
+    // belong to that other account, so clear them until the new one is fetched.
+    handleChanged = mine.handle !== handle;
+    const reset = handleChanged
+      ? { avg_likes: null, avg_comments: null, avg_views: null, engagement_rate: null, view_rate: null, fetch_status: "pending", fetch_error: null, last_fetched_at: null }
+      : {};
+    const { error } = await d.from("social_accounts").update({ handle, url: `https://instagram.com/${handle}`, ...profile, ...reset }).eq("id", mine.id);
+    if (error) throw new Error(error.message);
+    if (handleChanged) await d.from("social_posts").delete().eq("account_id", mine.id);
+  } else {
+    const { data: row, error } = await d.from("social_accounts")
+      .insert({ talent_id: talentId, platform: "instagram", handle, url: `https://instagram.com/${handle}`, ...profile }).select("id").single();
+    if (error) throw new Error(error.message);
+    accountId = row.id;
+    handleChanged = true;
+  }
 
   const { error } = await d.from("instagram_connections").upsert({
     talent_id: talentId, ig_user_id: String(me.user_id), app_scoped_id: t.appScopedId, username: handle, account_type: me.account_type ?? null,
@@ -153,7 +171,7 @@ export async function saveConnection(talentId: string, t: { token: string; expir
     status: "active", last_error: null, connected_at: new Date().toISOString(), token_refreshed_at: new Date().toISOString(),
   }, { onConflict: "talent_id" });
   if (error) throw new Error(error.message);
-  return { handle, followers: me.followers_count ?? null };
+  return { handle, followers: me.followers_count ?? null, accountId, handleChanged };
 }
 
 /**

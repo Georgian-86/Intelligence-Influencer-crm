@@ -12,6 +12,7 @@ const NOTICES: Record<string, { tone: "ok" | "warn"; text: string }> = {
   connected_small: { tone: "warn", text: "Instagram connected. Meta only shares audience details once an account has 100 followers, so your numbers stay estimated for now." },
   connected_pending: { tone: "warn", text: "Instagram connected, but we couldn't read your insights yet. We'll try again within a day." },
   synced: { tone: "ok", text: "Insights refreshed from Instagram." },
+  sync_failed: { tone: "warn", text: "We couldn't read your insights from Instagram just now. Your last numbers are kept; try Refresh again in a few minutes." },
   disconnected: { tone: "ok", text: "Instagram disconnected. We deleted the insights it gave us." },
   denied: { tone: "warn", text: "You cancelled the Instagram connection. Nothing was changed." },
   expired: { tone: "warn", text: "That connection link expired. Please press Connect Instagram again." },

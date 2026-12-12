@@ -29,12 +29,12 @@ export function demoSignals(c: DemoCreator, gender: string | null = c.gender, la
   };
 }
 
-const PEERS: Peer[] = CREATORS.filter((c) => c.verified_insights).map((c) => ({ signals: demoSignals(c), truth: demoTruth(c) }));
+export const DEMO_PEERS: Peer[] = CREATORS.filter((c) => c.verified_insights).map((c) => ({ signals: demoSignals(c), truth: demoTruth(c) }));
 
 export function demoAudienceView(c: DemoCreator, over?: { gender?: string | null; languages?: string[] }): AudienceView {
   if (c.verified_insights) {
     return toView({ ...demoTruth(c), source: "instagram_insights", sampleSize: c.followers, capturedAt: c.last_fetched_at });
   }
   const s = demoSignals(c, over?.gender ?? c.gender, over?.languages ?? c.languages);
-  return toView(estimateAudience(s, PEERS));
+  return toView(estimateAudience(s, DEMO_PEERS));
 }

@@ -17,7 +17,7 @@ import { matchScore } from "@/components/crm/match-score";
 import type { BrandDecision, BriefCriteriaVM, CampaignVM, DeliverableRow, EnquiryVM, Health, PipelineCard, PipelineStage, TalentRow } from "@/components/crm/types";
 import { liveDeliverables, liveReport, liveSubmissions } from "./execution";
 import { vigorScore, type InsightInput } from "@/lib/insights";
-import { audienceFor } from "@/lib/audience/load";
+import { audienceFor, verifiedTalentIds } from "@/lib/audience/load";
 import { demoAudienceView } from "@/lib/demo/audience";
 import type { AudienceView } from "@/lib/audience/model";
 
@@ -53,8 +53,9 @@ export const listTalent = cache(async (): Promise<TalentRow[]> => {
     const details = await Promise.all(rows.map((r) => getTalentDetail(r.id, "")));
     return rows.map((r, k) => ({ ...r, score: details[k] ? vigorScore(insightInput(details[k]!)).total : null }));
   }
-  return (await searchPool({ sort: "followers" }, 1000)).map((p) => {
-    const row = liveRow(p);
+  const [pool, verified] = await Promise.all([searchPool({ sort: "followers" }, 1000), verifiedTalentIds()]);
+  return pool.map((p) => {
+    const row = { ...liveRow(p), verified: verified.has(p.id) };
     const sc = vigorScore({ followers: row.followers, following: p.ig?.following ?? null, er: row.er, avgLikes: row.avgLikes, avgComments: p.ig?.avg_comments ?? null, avgViews: row.avgViews, growth: [], posts: [], rate: row.rate, reliability: p.reliability_score ?? null, rating: row.rating, campaigns: 0, categories: row.categories });
     return { ...row, score: sc.total };
   });
@@ -156,7 +157,7 @@ export async function getTalentDetail(id: string, orgId: string): Promise<Talent
       id: t.id, name: t.display_name, handle: ig?.handle ?? null, photo: ig?.profile_pic_url ? imgSrc(ig.profile_pic_url) : t.photo_url, hue, city: t.city, college: null,
       campus: (t.categories ?? []).includes("Student / Campus"), followers: ig?.followers ?? null, er: ig?.engagement_rate != null ? Number(ig.engagement_rate) : null,
       avgViews: ig?.avg_views != null ? Number(ig.avg_views) : null, avgLikes: ig?.avg_likes != null ? Number(ig.avg_likes) : null, rank: t.rank, rate: t.rate_per_post,
-      verified: !!ig?.is_verified, availability: "available", categories: t.categories ?? [], influencer: t.is_influencer, event: t.is_event_talent, growth: weekly.map((w) => w.followers), rating: t.rating,
+      verified: audience?.source === "instagram_insights", availability: "available", categories: t.categories ?? [], influencer: t.is_influencer, event: t.is_event_talent, growth: weekly.map((w) => w.followers), rating: t.rating,
     },
     growthDates: weekly.map((w) => w.at),
     bio: t.bio ?? ig?.biography ?? null, languages: t.languages ?? [], skills: t.skills ?? [], gender: t.gender, status: t.status, reliability: t.reliability_score,
